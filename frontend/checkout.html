@@ -426,7 +426,8 @@
           window.location.href = "index.html#orders";
         }, 700);
       } catch (err) {
-        showToast(`Error: ${err.message}`);
+        console.error("Order placement error:", err);
+        showToast(`Error: ${err.message || 'Could not place order'}`);
         btn.textContent = "Place Order →";
         btn.disabled = false;
       }

@@ -886,10 +886,11 @@
     // Write directly to Supabase Central Cloud Database (PostgreSQL)
     if (window.foodieSupabase && window.foodieSupabase.isConfigured()) {
       try {
+        const isValidUuid = typeof user.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id);
         const orderRow = {
           id: createdOrder.id,
           numeric_id: createdOrder.numericId,
-          user_id: user.id,
+          user_id: isValidUuid ? user.id : null,
           user_name: user.name,
           user_email: user.email,
           restaurant_name: createdOrder.name,
