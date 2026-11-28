@@ -281,6 +281,15 @@
             <div class="bill-row total-row"><span>To Pay</span><span id="billTotal">₹0</span></div>
           </div>
 
+          <!-- Delivery time guarantee -->
+          <div style="display:flex;align-items:center;gap:10px;background:#eaf7f0;border:1px solid #a3e7c8;border-radius:10px;padding:10px 14px;margin-top:14px">
+            <span style="font-size:20px">⏱️</span>
+            <div>
+              <strong style="color:#217346;font-size:12.5px;display:block">Guaranteed Delivery: 15–20 Mins</strong>
+              <small style="color:#2f5842;font-size:11px;display:block">Assigned randomly between 15 and 20 mins (never less than 15 mins)</small>
+            </div>
+          </div>
+
           <button class="place-order-btn" id="placeOrderBtn">
             <span>Place Order</span> <span>→</span>
           </button>
@@ -291,6 +300,9 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- Supabase Centralized Cloud Database & Realtime SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/food-data.js"></script>
   <script src="js/api.js"></script>
   <script>
@@ -409,10 +421,10 @@
 
       try {
         const order = await foodieApi.createOrder(finalAddress, paymentMethod, activeCoupon);
-        showToast("🎉 Order placed successfully!", 3000);
+        showToast("🎉 Order placed! Live on-time delivery tracking started 🛵", 3000);
         setTimeout(() => {
           window.location.href = "index.html#orders";
-        }, 800);
+        }, 700);
       } catch (err) {
         showToast(`Error: ${err.message}`);
         btn.textContent = "Place Order →";

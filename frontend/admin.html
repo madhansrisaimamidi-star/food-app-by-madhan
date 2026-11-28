@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — FoodieExpress</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Admin Dashboard Specific Styles */
+    .admin-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+    .admin-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .kpi-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .kpi-icon-purple { background: #f3e8ff; color: #7c3aed; }
+    .kpi-icon-orange { background: var(--orange-soft); color: var(--orange); }
+    .kpi-icon-green { background: var(--green-soft); color: var(--green); }
+    .kpi-icon-blue { background: #e0f2fe; color: #0284c7; }
+    .kpi-data h3 {
+      font-size: 26px;
+      font-weight: 800;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+    .kpi-data p {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Admin Tabs */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--line);
+      margin-bottom: 22px;
+    }
+    .admin-tab-btn {
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-tab-btn.active {
+      color: var(--orange);
+      border-bottom-color: var(--orange);
+    }
+    .admin-tab-btn .badge-count {
+      background: var(--line);
+      color: var(--ink);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .admin-tab-btn.active .badge-count {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    /* Data Panels */
+    .admin-panel-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .panel-toolbar {
+      padding: 16px 20px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .panel-title h2 {
+      font-size: 17px;
+      font-weight: 800;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink);
+    }
+    .panel-title p {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+    .panel-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      position: relative;
+    }
+    .search-input-wrap input {
+      padding: 8px 12px 8px 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      min-width: 220px;
+    }
+    .search-input-wrap span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Table styles */
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+    .admin-table th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin-table td {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .admin-table tr:last-child td {
+      border-bottom: none;
+    }
+    .admin-table tr:hover td {
+      background: rgba(0, 0, 0, 0.015);
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .role-customer {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .role-admin {
+      background: #f3e8ff;
+      color: #7c3aed;
+    }
+    .status-select {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--white);
+    }
+
+    /* Access Denied Overlay */
+    .access-denied-box {
+      max-width: 580px;
+      margin: 80px auto;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .access-denied-icon {
+      font-size: 54px;
+      margin-bottom: 16px;
+    }
+    .access-denied-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+    .access-denied-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Top Bar -->
+    <header class="admin-header">
+      <div class="admin-brand-wrap">
+        <a class="brand" href="index.html" style="padding:0">
+          <span class="brand-mark">✦</span>
+          <span>Foodie<span>Express</span></span>
+        </a>
+        <span class="admin-badge">🛡️ Admin Portal</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <!-- API status -->
+        <div class="api-status-pill" id="apiStatusPill" title="REST API connection status">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">Detecting…</span>
+        </div>
+
+        <!-- Auto-Delivery Live Badge -->
+        <div class="api-status-pill online" style="background:#eaf7f0;border-color:#a3e7c8;color:#217346" title="On-time automated delivery engine is actively running and auto-updating the database">
+          <span class="status-dot" style="background:#217346"></span>
+          <span>⚡ Auto-Delivery Live</span>
+        </div>
+
+        <!-- Storefront link -->
+        <a href="index.html" class="link-button" style="font-weight:700;font-size:13px;border:1px solid var(--line);padding:7px 14px;border-radius:8px">
+          ← Customer App
+        </a>
+
+        <!-- Account switcher quick dropdown -->
+        <div style="display:flex;align-items:center;gap:8px;background:var(--white);padding:4px 10px;border-radius:8px;border:1px solid var(--line)">
+          <div class="avatar" id="adminAvatar" style="width:28px;height:28px;font-size:12px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff">AD</div>
+          <div style="font-size:12px">
+            <strong id="adminName" style="display:block;line-height:1.2">Admin Manager</strong>
+            <span id="adminRoleBadge" class="role-badge role-admin" style="font-size:9.5px;padding:1px 5px">ADMIN</span>
+          </div>
+          <button id="quickSwitchBtn" style="color:var(--orange);font-size:11px;font-weight:700;margin-left:6px;cursor:pointer">Switch ⇄</button>
+        </div>
+
+        <button class="icon-button" id="themeToggleBtn" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- Access Denied Barrier (Shown only if logged in user is NOT an Admin) -->
+    <div id="accessDeniedPanel" style="display:none">
+      <div class="access-denied-box">
+        <div class="access-denied-icon">🔒</div>
+        <h2>Administrator Access Required</h2>
+        <p>
+          You are currently logged in as a <strong>Customer (<span id="deniedUserName">User</span>)</strong>.
+          <br>
+          In accordance with the system security model, the central <strong>User Database</strong> and <strong>All-Customer Order Store</strong> can only be accessed by accounts with the <strong>ADMIN</strong> role.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button id="switchAdminNowBtn" class="primary-button" style="padding:10px 20px;font-size:13.5px">
+            🛡️ Switch to Admin Account
+          </button>
+          <a href="index.html" class="link-button" style="padding:10px 18px;font-size:13.5px;border:1px solid var(--line);border-radius:8px">
+            Return to Storefront
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Content Area (Shown if authorized) -->
+    <div id="adminContentArea">
+      <!-- KPI Stats Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-purple">👥</div>
+          <div class="kpi-data">
+            <h3 id="statTotalUsers">0</h3>
+            <p>Total Registered Users</p>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-orange">🛍️</div>
+          <div class="kpi-data">
+            <h3 id="statTotalOrders">0</h3>
+            <p>Orders in Database</p>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-green">💰</div>
+          <div class="kpi-data">
+            <h3 id="statTotalRevenue">₹0</h3>
+            <p>Total Revenue Processed</p>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-icon-blue">🛵</div>
+          <div class="kpi-data">
+            <h3 id="statActiveOrders">0</h3>
+            <p>Active Live Deliveries</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-tab="orders">
+          <span>📦 All Customer Orders</span>
+          <span class="badge-count" id="badgeOrdersCount">0</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="users">
+          <span>👥 All Users Database</span>
+          <span class="badge-count" id="badgeUsersCount">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: ALL ORDERS (Stored into Admin Database) -->
+      <section id="tabOrdersPanel" class="admin-panel-card">
+        <div class="panel-toolbar">
+          <div class="panel-title">
+            <h2>Master Orders Database Feed</h2>
+            <p>Live stream of every order submitted by users. Orders are stored into the central database in real time.</p>
+          </div>
+          <div class="panel-controls">
+            <div class="search-input-wrap">
+              <span>⌕</span>
+              <input type="text" id="orderSearchInput" placeholder="Filter by customer, ID or item…">
+            </div>
+            <select class="filter-select" id="orderStatusFilter">
+              <option value="ALL">All Statuses</option>
+              <option value="Placed">Placed</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Out for delivery">Out for delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button id="refreshOrdersBtn" class="link-button" style="border:1px solid var(--line);padding:7px 12px;border-radius:8px;font-size:12.5px">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order ID &amp; Time</th>
+                <th>Customer / User</th>
+                <th>Ordered Items</th>
+                <th>Delivery Address</th>
+                <th>Total</th>
+                <th>Current Status</th>
+                <th>Admin Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading database orders…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: ALL USERS (Admin Can Only See All Users) -->
+      <section id="tabUsersPanel" class="admin-panel-card" style="display:none">
+        <div class="panel-toolbar">
+          <div class="panel-title">
+            <h2>Registered Users Database <span>(Admin Exclusive View)</span></h2>
+            <p>Complete directory of all registered accounts. Only administrators are authorized to access this database.</p>
+          </div>
+          <div class="panel-controls">
+            <div class="search-input-wrap">
+              <span>⌕</span>
+              <input type="text" id="userSearchInput" placeholder="Search user name or email…">
+            </div>
+            <select class="filter-select" id="userRoleFilter">
+              <option value="ALL">All Roles</option>
+              <option value="CUSTOMER">Customers (Users)</option>
+              <option value="ADMIN">Administrators</option>
+            </select>
+            <button id="refreshUsersBtn" class="link-button" style="border:1px solid var(--line);padding:7px 12px;border-radius:8px;font-size:12.5px">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email Address</th>
+                <th>Model / Role</th>
+                <th>Orders Placed</th>
+                <th>Total Spent</th>
+                <th>Member Since</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">Loading user records…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast Element -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Account Switcher Modal Backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContainer">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Supabase Centralized Cloud Database & Realtime SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

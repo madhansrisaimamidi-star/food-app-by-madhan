@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "name": "foodie-express",
+  "public": true,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "routes": [
+    {
+      "src": "^/admin$",
+      "dest": "/frontend/admin.html"
+    },
+    {
+      "src": "^/menu$",
+      "dest": "/frontend/menu.html"
+    },
+    {
+      "src": "^/restaurant$",
+      "dest": "/frontend/restaurant.html"
+    },
+    {
+      "src": "^/checkout$",
+      "dest": "/frontend/checkout.html"
+    },
+    {
+      "src": "^/login$",
+      "dest": "/frontend/login.html"
+    },
+    {
+      "src": "^/register$",
+      "dest": "/frontend/register.html"
+    },
+    {
+      "src": "^/landing$",
+      "dest": "/frontend/landing.html"
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "/frontend/$1"
+    }
+  ]
+}

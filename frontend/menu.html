@@ -34,21 +34,23 @@
     /* search & filters */
     .menu-tools {
       display: flex;
-      gap: 12px;
-      margin-bottom: 22px;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
     .menu-tools input,
     .menu-tools select {
       border: 1.5px solid #e8eaef;
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       background: #fff;
       outline: 0;
       font-size: 13px;
       color: #1a2030;
       transition: border-color .2s, box-shadow .2s;
     }
-    .menu-tools input { flex: 1; }
+    .menu-tools input { flex: 2; min-width: 200px; }
+    .menu-tools select { flex: 1; min-width: 140px; }
     .menu-tools input:focus,
     .menu-tools select:focus {
       border-color: #ff6845;
@@ -71,6 +73,8 @@
       border: 1px solid #eeeff2;
       border-radius: 14px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
       transition: transform .22s cubic-bezier(.4,0,.2,1), box-shadow .22s cubic-bezier(.4,0,.2,1), border-color .22s;
     }
     .food-card:hover {
@@ -80,44 +84,41 @@
     }
 
     .food-card-art {
-      height: 126px;
-      display: grid;
-      place-items: center;
-      font-size: 58px;
+      height: 140px;
+      width: 100%;
       position: relative;
       overflow: hidden;
+      background: #f0f2f5;
     }
-    /* colourful gradient backgrounds that cycle */
-    .food-card:nth-child(8n+1) .food-card-art { background: linear-gradient(135deg,#f5b48a,#ee8562); }
-    .food-card:nth-child(8n+2) .food-card-art { background: linear-gradient(135deg,#f3d06a,#e8b840); }
-    .food-card:nth-child(8n+3) .food-card-art { background: linear-gradient(135deg,#8fc9a4,#5db380); }
-    .food-card:nth-child(8n+4) .food-card-art { background: linear-gradient(135deg,#e8a49a,#d97870); }
-    .food-card:nth-child(8n+5) .food-card-art { background: linear-gradient(135deg,#c4a8e0,#9c72cf); }
-    .food-card:nth-child(8n+6) .food-card-art { background: linear-gradient(135deg,#f0c87c,#e0a94e); }
-    .food-card:nth-child(8n+7) .food-card-art { background: linear-gradient(135deg,#a8d4f5,#72aee0); }
-    .food-card:nth-child(8n+8) .food-card-art { background: linear-gradient(135deg,#f5c4d0,#e890a8); }
-
-    .food-card-art span {
-      filter: drop-shadow(0 10px 8px rgba(0,0,0,.16));
-      transition: transform .22s ease;
+    .food-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .3s ease;
     }
-    .food-card:hover .food-card-art span { transform: scale(1.1) rotate(-8deg); }
+    .food-card:hover .food-card-art img {
+      transform: scale(1.06);
+    }
 
-    .food-card-info { padding: 14px; }
+    .food-card-info { padding: 14px; display: flex; flex-direction: column; flex: 1; }
     .food-card-info h3 {
-      font: 700 12.5px "Plus Jakarta Sans", sans-serif;
+      font: 700 13px "Plus Jakarta Sans", sans-serif;
       margin: 0 0 5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      color: #1a2030;
     }
     .food-card-info p {
       color: #999da5;
-      font-size: 10.5px;
-      line-height: 1.55;
-      height: 32px;
+      font-size: 11px;
+      line-height: 1.5;
+      height: 34px;
       overflow: hidden;
-      margin: 0 0 10px;
+      margin: 0 0 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
     }
 
     .food-card-footer {
@@ -126,16 +127,17 @@
       justify-content: space-between;
       border-top: 1px solid #f2f3f5;
       padding-top: 10px;
+      margin-top: auto;
     }
-    .food-card-footer strong { font-size: 13px; color: #1a2030; }
-    .veg { color: #309c6c; font-size: 10px; font-weight: 600; }
+    .food-card-footer strong { font-size: 14px; color: #1a2030; }
+    .veg { font-size: 11px; font-weight: 600; }
     .food-card-footer .add-btn {
       background: linear-gradient(135deg, #ff6845, #ff8c6e);
       color: white;
       border: 0;
       border-radius: 8px;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
@@ -150,17 +152,18 @@
     .menu-pager {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      margin-top: 34px;
+      gap: 6px;
+      margin-top: 36px;
       flex-wrap: wrap;
     }
     .menu-pager button {
       border: 1.5px solid #e8eaef;
       background: #fff;
       border-radius: 8px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       color: #747a86;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       transition: background .2s, color .2s, border-color .2s, transform .2s;
       cursor: pointer;
     }
@@ -171,6 +174,11 @@
       border-color: transparent;
       box-shadow: 0 6px 18px rgba(255,104,69,.3);
       transform: translateY(-2px);
+    }
+    .menu-pager .pager-ellipsis {
+      padding: 8px 6px;
+      color: #a0a6b5;
+      font-size: 13px;
     }
 
     /* back button */
@@ -190,13 +198,13 @@
     }
     .back-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(26,31,46,.3); }
 
-    @media (max-width: 860px) { .food-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 580px) {
+    @media (max-width: 960px) { .food-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 680px) {
       .menu-topbar { display: block; }
-      .menu-tools { display: grid; }
+      .menu-tools { display: grid; grid-template-columns: 1fr; }
       .food-grid { grid-template-columns: repeat(2, 1fr); }
     }
-    @media (max-width: 360px) { .food-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 440px) { .food-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -207,8 +215,8 @@
           <span style="background:linear-gradient(135deg,#ff6845,#ff9f6e);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:white;font-size:15px;">✦</span>
           Foodie<span style="color:#ff6845;">Express</span>
         </a>
-        <h1>Explore 1,008 food items</h1>
-        <p>Find something delicious from our growing restaurant catalog.</p>
+        <h1>🌍 Explore 1,008 World Food Items</h1>
+        <p>Taste authentic culinary treasures from 20+ countries and all 7 continents.</p>
       </div>
       <div style="display:flex;align-items:center;gap:10px">
         <a class="back-btn" href="checkout.html" id="menuCartBtn" style="background:linear-gradient(135deg,#ff6845,#ff9f6e);color:white">🛒 Cart (<span id="menuCartCount">0</span>)</a>
@@ -216,9 +224,51 @@
       </div>
     </div>
 
+    <!-- Country Flag quick pills -->
+    <div class="world-flags-scroll" id="menuCountryFilter" style="margin-bottom:18px;">
+      <button class="country-pill active" data-country="All"><span class="country-flag">🌍</span> All Countries</button>
+      <button class="country-pill" data-country="Italy"><span class="country-flag">🇮🇹</span> Italy</button>
+      <button class="country-pill" data-country="Japan"><span class="country-flag">🇯🇵</span> Japan</button>
+      <button class="country-pill" data-country="Mexico"><span class="country-flag">🇲🇽</span> Mexico</button>
+      <button class="country-pill" data-country="India"><span class="country-flag">🇮🇳</span> India</button>
+      <button class="country-pill" data-country="USA"><span class="country-flag">🇺🇸</span> USA</button>
+      <button class="country-pill" data-country="China"><span class="country-flag">🇨🇳</span> China</button>
+      <button class="country-pill" data-country="Thailand"><span class="country-flag">🇹🇭</span> Thailand</button>
+      <button class="country-pill" data-country="South Korea"><span class="country-flag">🇰🇷</span> South Korea</button>
+      <button class="country-pill" data-country="France"><span class="country-flag">🇫🇷</span> France</button>
+      <button class="country-pill" data-country="Lebanon"><span class="country-flag">🇱🇧</span> Lebanon</button>
+      <button class="country-pill" data-country="Turkey"><span class="country-flag">🇹🇷</span> Turkey</button>
+      <button class="country-pill" data-country="Spain"><span class="country-flag">🇪🇸</span> Spain</button>
+      <button class="country-pill" data-country="Greece"><span class="country-flag">🇬🇷</span> Greece</button>
+      <button class="country-pill" data-country="Vietnam"><span class="country-flag">🇻🇳</span> Vietnam</button>
+      <button class="country-pill" data-country="Nigeria"><span class="country-flag">🇳🇬</span> Nigeria</button>
+      <button class="country-pill" data-country="Ethiopia"><span class="country-flag">🇪🇹</span> Ethiopia</button>
+      <button class="country-pill" data-country="Belgium"><span class="country-flag">🇧🇪</span> Belgium</button>
+      <button class="country-pill" data-country="United Kingdom"><span class="country-flag">🇬🇧</span> United Kingdom</button>
+      <button class="country-pill" data-country="Germany"><span class="country-flag">🇩🇪</span> Germany</button>
+    </div>
+
+    <!-- Search & Filters -->
     <div class="menu-tools">
-      <input id="menuSearch" type="search" placeholder="Search food, restaurant or cuisine…">
+      <input id="menuSearch" type="search" placeholder="Search 1,008 world dishes, ingredients, restaurants…">
+      <select id="menuRegion">
+        <option value="All">🌍 All Regions</option>
+        <option value="Europe">🇪🇺 Europe</option>
+        <option value="East Asia">🏮 East Asia</option>
+        <option value="South Asia">🪔 South Asia</option>
+        <option value="Americas">🌎 Americas</option>
+        <option value="Southeast Asia">🌴 Southeast Asia</option>
+        <option value="Middle East">🕌 Middle East</option>
+        <option value="Africa">🦁 Africa</option>
+        <option value="Global">✨ Global Desserts & Drinks</option>
+      </select>
       <select id="menuCategory"><option value="All">All categories</option></select>
+      <select id="menuDiet">
+        <option value="All">All Diets</option>
+        <option value="veg">🌱 Pure Veg</option>
+        <option value="nonveg">🥩 Non-Veg</option>
+        <option value="vegan">🌿 Vegan</option>
+      </select>
       <select id="menuRestaurant"><option value="All">All restaurants</option></select>
     </div>
 
@@ -226,6 +276,9 @@
     <section class="food-grid" id="foodGrid"></section>
     <div class="menu-pager" id="menuPager"></div>
   </main>
+  <!-- Supabase Centralized Cloud Database & Realtime SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/food-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/menu.js"></script>

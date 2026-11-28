@@ -51,6 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isRegister) {
       const name = document.querySelector("#name").value.trim();
       const confirmPassword = document.querySelector("#confirmPassword").value;
+      const roleSelect = document.querySelector("#role");
+      const role = roleSelect ? roleSelect.value : "CUSTOMER";
+
       if (password !== confirmPassword) {
         if (error) error.textContent = "Passwords do not match.";
         submitBtn.textContent = originalText;
@@ -58,9 +61,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const res = await foodieApi.register(name, email, password);
+      const res = await foodieApi.register(name, email, password, role);
       if (res.success) {
-        window.location.href = "index.html";
+        if (res.user && (res.user.role === "ADMIN" || res.user.isAdmin)) {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "index.html";
+        }
       } else {
         if (error) error.textContent = res.message || "Registration failed.";
         submitBtn.textContent = originalText;
@@ -69,7 +76,11 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       const res = await foodieApi.login(email, password);
       if (res.success) {
-        window.location.href = "index.html";
+        if (res.user && (res.user.role === "ADMIN" || res.user.isAdmin)) {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "index.html";
+        }
       } else {
         if (error) error.textContent = res.message || "Invalid email or password.";
         submitBtn.textContent = originalText;

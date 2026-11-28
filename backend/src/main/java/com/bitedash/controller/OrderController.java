@@ -15,10 +15,12 @@ import java.util.List;
 public class OrderController {
     private final OrderService service;
     private final JwtService jwtService;
+    private final com.bitedash.service.OrderDeliveryScheduler deliveryScheduler;
 
-    public OrderController(OrderService service, JwtService jwtService) {
+    public OrderController(OrderService service, JwtService jwtService, com.bitedash.service.OrderDeliveryScheduler deliveryScheduler) {
         this.service = service;
         this.jwtService = jwtService;
+        this.deliveryScheduler = deliveryScheduler;
     }
 
     private Long resolveUserId(String authHeader, Long xUserId) {
@@ -57,4 +59,14 @@ public class OrderController {
         Long userId = resolveUserId(authHeader, xUserId);
         return service.cancel(userId, id);
     }
+
+    @PatchMapping("/{id}/deliver")
+    public OrderResponse deliver(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-User-Id", required = false) Long xUserId,
+            @PathVariable Long id) {
+        resolveUserId(authHeader, xUserId);
+        return deliveryScheduler.deliverNow(id);
+    }
 }
+

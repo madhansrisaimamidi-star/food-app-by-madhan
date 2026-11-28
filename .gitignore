@@ -4,3 +4,8 @@ target/
 .vscode/settings.json
 *.log
 src/main/resources/application-local.properties
+node_modules/
+.wrangler/
+.vercel/
+.netlify/
+

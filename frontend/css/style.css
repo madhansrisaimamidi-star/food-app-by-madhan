@@ -1644,4 +1644,129 @@ html.dark .tracker-step::before { background: #2e3550; }
   color: var(--orange);
 }
 
+/* ── World Cuisine & Country Explorer ──────────────────────── */
+.world-explorer-section {
+  margin-bottom: 28px;
+}
+.world-flags-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px 2px 12px;
+  scrollbar-width: thin;
+}
+.world-flags-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.world-flags-scroll::-webkit-scrollbar-thumb {
+  background: #dcdfe6;
+  border-radius: 4px;
+}
+.country-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 2px 6px rgba(0,0,0,.03);
+}
+.country-pill:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px var(--orange-glow);
+}
+.country-pill.active {
+  background: linear-gradient(135deg, var(--orange), #ff9f6e);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 6px 18px var(--orange-glow);
+}
+.country-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ── Origin & Dietary Badges on Cards ───────────────────────── */
+.origin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f0f4ff;
+  color: #3b66cf;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+.card-origin-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e2335;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 2;
+}
+.diet-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.diet-badge.veg {
+  background: #eaf7f0;
+  color: #2e8b60;
+}
+.diet-badge.nonveg {
+  background: #fdf0f0;
+  color: #cf3b3b;
+}
+.diet-badge.vegan {
+  background: #edf8e9;
+  color: #228b22;
+}
+.spice-badge {
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* Dark mode adjustments */
+html.dark .country-pill {
+  background: var(--navy2);
+  border-color: rgba(255,255,255,0.08);
+  color: #e2e8f0;
+}
+html.dark .country-pill:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+html.dark .country-pill.active {
+  background: linear-gradient(135deg, var(--orange), #ff9f6e);
+  color: white;
+}
+html.dark .card-origin-pill {
+  background: rgba(30, 35, 53, 0.92);
+  color: #f1f5f9;
+}
+
+
 

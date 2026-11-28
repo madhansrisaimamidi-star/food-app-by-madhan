@@ -3,6 +3,7 @@ package com.bitedash.service;
 import com.bitedash.dto.LoginRequest;
 import com.bitedash.dto.RegisterRequest;
 import com.bitedash.dto.UserResponse;
+import com.bitedash.entity.Role;
 import com.bitedash.entity.User;
 import com.bitedash.exception.BadRequestException;
 import com.bitedash.repository.UserRepository;
@@ -25,7 +26,13 @@ public class AuthService {
         if (users.existsByEmailIgnoreCase(r.email())) {
             throw new BadRequestException("Email is already registered. Please log in.");
         }
-        User user = users.save(new User(r.name().trim(), r.email().trim().toLowerCase(), encoder.encode(r.password())));
+        Role assignedRole = (r.role() != null) ? r.role() : Role.CUSTOMER;
+        User user = users.save(new User(
+                r.name().trim(),
+                r.email().trim().toLowerCase(),
+                encoder.encode(r.password()),
+                assignedRole
+        ));
         String token = jwtService.generateToken(user);
         return UserResponse.of(user, token);
     }

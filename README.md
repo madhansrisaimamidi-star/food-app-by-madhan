@@ -6,47 +6,52 @@ The application provides secure JWT-based authentication, user-isolated carts an
 
 ---
 
-## 🌟 Features
+## 🌟 Key Features & Updates
 
-### 🔐 1. Authentication & Authorization
+### 1. 👥 Distinct User & Admin Models (Role Identification)
+- **Role Identification**: Explicit distinction between standard Customers (`CUSTOMER` / `USER`) and Administrators (`ADMIN`).
+- **Visual Role Badges**: Both roles are immediately identifiable across the entire app with distinct badges (`👤 CUSTOMER` in emerald, `🛡️ ADMIN` in royal purple).
+- **Accounts**:
+  - **Alex Smith** (`alex@email.com` / `password123`): Standard Customer.
+  - **Priya Sharma** (`priya@email.com` / `password123`): Standard Customer.
+  - **Admin Manager** (`admin@foodieexpress.com` / `admin123`): System Administrator.
+- **Registration**: Allows selecting account type (Customer vs Admin) on signup.
 
-* Secure user registration and login
-* JWT-based authentication
-* Bearer token authorization
-* User-isolated sessions
-* Each user has a private cart and order history
-* Users cannot access another user's orders or cart
-* Protected order APIs
-* Demo account switching for testing
+### 2. 🛡️ Master Admin Portal & Database (`admin.html`)
+- **Admin Database Access**: Only accounts with the `ADMIN` role are authorized to view all registered users and all system orders (`/api/admin/users`, `/api/admin/orders`).
+- **Customer Order Storage**: Whenever any customer requests to place an order, the details are automatically stored into the database with customer attribution (`user_id`, customer name, and email).
+- **All Users Directory**: Table showing every registered user in the database, their role, join date, total order count, and total amount spent. Non-admin users are strictly blocked with 403 Forbidden.
+- **Live Orders Feed & Status Controls**: Admin can view all incoming orders in real time and modify order status (`Confirm`, `Prepare`, `Out for Delivery`, `Deliver`, `Cancel`), updating customer trackers instantly.
 
-### 🛵 2. Live Order Tracking
+### 3. 🔒 User-Isolated Authentication & Authorization (JWT & Supabase Tokens)
+- **Private Sessions**: Every customer operates in a secure, isolated sandbox. User A can never view, track, or cancel User B's orders or cart.
+- **Tokens & Security Rules**: Authenticated endpoints and database RLS enforce user-isolated authorization to prevent account spoofing.
+- **Multi-User Demo Switcher**: Instant 1-click account switching between Customer A, Customer B, and System Admin from the sidebar and header.
 
-FoodieExpress provides an interactive order tracking experience.
+### 4. 🛵 Automated On-Time Delivery Engine & Database Auto-Update
+- **Live On-Time Countdown**: When an order is placed, an automated scheduler manages the delivery lifecycle with accurate per-second timestamps:
+  1. `Placed` (0s) ➔ 2. `Confirmed` (8s) ➔ 3. `Preparing` (18s) ➔ 4. `Out for delivery` (30s) ➔ 5. `Delivered` (45s).
+- **Automatic Admin Database Update**: Once delivery is completed (or triggered via 1-click test mode), the order status is **automatically updated to `DELIVERED`** in the database.
+- **Real-Time Cross-App Sync**: The customer tracking view, Admin Master Orders table, and backend database remain in complete real-time synchronization with live status pills (`⚡ Delivered On Time`) and celebratory notifications.
+- **Fast-Forward Test Delivery**: Instant 1-click `⚡ Fast-Forward Deliver` button available directly on the customer tracker and in the Admin Portal for rapid demonstration without waiting.
+- **Live Animated Route Map**: Dynamic SVG route visualizer showing the restaurant kitchen, animated courier delivery scooter riding in real-time to the home destination pin 🏠.
 
-#### Order Stages
+### 5. 🛍️ Unified Cart & Dedicated Checkout (`checkout.html`)
+- **Cross-Page Synchronization**: Carts are scoped per user and synchronized seamlessly across `index.html`, `menu.html`, `restaurant.html`, and `checkout.html`.
+- **Interactive Discount Coupons**:
+  - `WELCOME30`: 30% discount on order subtotal (up to ₹150)
+  - `FOODIE20`: 20% discount on order subtotal (up to ₹100)
+  - `FREEDEL`: Waives delivery fee (saves ₹39)
+- **Payment Options**: Supports UPI / QR scan (Google Pay, PhonePe, Paytm), Credit/Debit Cards, and Cash on Delivery.
 
-```text
-Placed
-  ↓
-Confirmed
-  ↓
-Preparing
-  ↓
-Out for Delivery
-  ↓
-Delivered
-```
+### 6. 🌍 Comprehensive Global World Cuisine Catalog (1,008 Authentic Dishes)
+- **Authentic Worldwide Cuisines**: Traditional recipes from 20+ countries across all 7 continents.
+- **World Explorer UI**: Clickable Country Flags ribbon, World Region dropdowns, Diet filters (🌱 Pure Veg, 🥩 Non-Veg, 🌿 Vegan), and Spice Level indicators (🌶️).
+- **Full-Range Smart Pagination**: Seamlessly navigates all 1,008 items across 32 pages with ellipsis jump controls.
 
-Features include:
-
-* 🗺️ Animated delivery route
-* 🛵 Animated courier tracking
-* 📍 Restaurant and customer locations
-* ⏱️ Dynamic ETA countdown
-* 🔄 Live order status progression
-* 👨‍💼 Delivery partner information
-* 📞 Call and chat actions
-* ❌ Order cancellation
+### 7. ⚡ Centralized Cloud Realtime (Supabase) + Offline Fallback
+- **Centralized Cloud Database**: Supabase PostgreSQL with two-way Supabase Realtime synchronization across customer storefront and master admin portal.
+- **Offline / Standalone Fallback**: If cloud connectivity is unavailable, the application gracefully operates in isolated local storage without throwing network errors (`⚡ Offline Demo Mode`).
 
 ---
 

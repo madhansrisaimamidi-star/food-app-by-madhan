@@ -43,6 +43,9 @@
         <a class="nav-item" href="#settings" data-view="settings">
           <span class="nav-icon">⚙</span>Settings
         </a>
+        <a class="nav-item" href="admin.html" id="adminSidebarLink" style="display:none;background:#f3e8ff;color:#7c3aed;font-weight:700;border-radius:8px;margin-top:4px">
+          <span class="nav-icon">🛡️</span>Admin Portal
+        </a>
       </nav>
 
       <div class="sidebar-help">
@@ -58,7 +61,7 @@
           <strong id="userName">Alex Smith</strong>
           <small id="userEmail">alex@email.com</small>
         </div>
-        <span class="auth-badge" title="Authorized Private Session" style="font-size:10px;background:#eaf7f0;color:#3fa278;padding:2px 6px;border-radius:6px;font-weight:700">🔒 Auth</span>
+        <span class="auth-badge" id="userRoleBadge" title="Account Model & Role" style="font-size:10px;background:#eaf7f0;color:#3fa278;padding:2px 6px;border-radius:6px;font-weight:700">👤 User</span>
       </div>
       <div style="display:flex;gap:6px;margin:6px 0 0">
         <button id="switchUserBtn" style="flex:1;font-size:11.5px;color:var(--orange);font-weight:600;text-align:left;padding:5px 8px;border-radius:6px;background:var(--orange-soft)">⇄ Switch user</button>
@@ -102,7 +105,7 @@
       <section class="search-wrap">
         <div class="search-box">
           <span>⌕</span>
-          <input id="searchInput" type="search" placeholder="Search for dishes, restaurants or cuisines…">
+          <input id="searchInput" type="search" placeholder="Search 1,000+ world dishes: Tacos, Sushi, Biryani, Ramen, Lasagna, Pho, Jollof…">
           <kbd>⌘ K</kbd>
         </div>
         <button class="filter-button" id="filterButton">
@@ -110,22 +113,63 @@
         </button>
       </section>
 
+      <!-- World Culinary Tour: Country Flags -->
+      <section class="world-explorer-section">
+        <div class="section-heading">
+          <div>
+            <h2>🌍 World Culinary Tour</h2>
+            <p class="muted">Taste authentic traditional dishes from 20+ countries</p>
+          </div>
+          <a class="text-button" href="menu.html">Full 1,000+ Menu <span>→</span></a>
+        </div>
+        <div class="world-flags-scroll" id="worldFlagsBar">
+          <button class="country-pill active" data-country="All"><span class="country-flag">🌍</span> All Countries</button>
+          <button class="country-pill" data-country="Italy"><span class="country-flag">🇮🇹</span> Italy</button>
+          <button class="country-pill" data-country="Japan"><span class="country-flag">🇯🇵</span> Japan</button>
+          <button class="country-pill" data-country="Mexico"><span class="country-flag">🇲🇽</span> Mexico</button>
+          <button class="country-pill" data-country="India"><span class="country-flag">🇮🇳</span> India</button>
+          <button class="country-pill" data-country="USA"><span class="country-flag">🇺🇸</span> USA</button>
+          <button class="country-pill" data-country="China"><span class="country-flag">🇨🇳</span> China</button>
+          <button class="country-pill" data-country="Thailand"><span class="country-flag">🇹🇭</span> Thailand</button>
+          <button class="country-pill" data-country="South Korea"><span class="country-flag">🇰🇷</span> South Korea</button>
+          <button class="country-pill" data-country="France"><span class="country-flag">🇫🇷</span> France</button>
+          <button class="country-pill" data-country="Lebanon"><span class="country-flag">🇱🇧</span> Lebanon</button>
+          <button class="country-pill" data-country="Turkey"><span class="country-flag">🇹🇷</span> Turkey</button>
+          <button class="country-pill" data-country="Spain"><span class="country-flag">🇪🇸</span> Spain</button>
+          <button class="country-pill" data-country="Greece"><span class="country-flag">🇬🇷</span> Greece</button>
+          <button class="country-pill" data-country="Vietnam"><span class="country-flag">🇻🇳</span> Vietnam</button>
+          <button class="country-pill" data-country="Nigeria"><span class="country-flag">🇳🇬</span> Nigeria</button>
+          <button class="country-pill" data-country="Ethiopia"><span class="country-flag">🇪🇹</span> Ethiopia</button>
+          <button class="country-pill" data-country="Belgium"><span class="country-flag">🇧🇪</span> Belgium</button>
+          <button class="country-pill" data-country="United Kingdom"><span class="country-flag">🇬🇧</span> United Kingdom</button>
+          <button class="country-pill" data-country="Germany"><span class="country-flag">🇩🇪</span> Germany</button>
+        </div>
+      </section>
+
       <!-- Categories -->
       <section class="categories">
         <div class="section-heading">
-          <h2>Explore categories</h2>
+          <h2>Explore cuisines &amp; categories</h2>
           <a class="text-button" href="menu.html" id="viewAllCategories">View all <span>→</span></a>
         </div>
         <div class="category-list" id="categoryList">
           <button class="category active" data-category="All"><span class="category-emoji">✦</span><strong>All</strong></button>
           <button class="category" data-category="Pizza"><span class="category-emoji">🍕</span><strong>Pizza</strong></button>
           <button class="category" data-category="Burgers"><span class="category-emoji">🍔</span><strong>Burgers</strong></button>
-          <button class="category" data-category="Asian"><span class="category-emoji">🍜</span><strong>Asian</strong></button>
-          <button class="category" data-category="Indian"><span class="category-emoji">🍛</span><strong>Biryani</strong></button>
-          <button class="category" data-category="South Indian"><span class="category-emoji">🥞</span><strong>South Indian</strong></button>
-          <button class="category" data-category="Desserts"><span class="category-emoji">🍰</span><strong>Desserts</strong></button>
-          <button class="category" data-category="Beverages"><span class="category-emoji">🥤</span><strong>Beverages</strong></button>
-          <button class="category" data-category="Healthy"><span class="category-emoji">🥗</span><strong>Healthy</strong></button>
+          <button class="category" data-category="Biryani & Rice"><span class="category-emoji">🍛</span><strong>Biryani</strong></button>
+          <button class="category" data-category="Pasta & Italian"><span class="category-emoji">🍝</span><strong>Pasta</strong></button>
+          <button class="category" data-category="Sushi & Japanese"><span class="category-emoji">🍣</span><strong>Japanese</strong></button>
+          <button class="category" data-category="Korean & BBQ"><span class="category-emoji">🍱</span><strong>Korean</strong></button>
+          <button class="category" data-category="Chinese & Dim Sum"><span class="category-emoji">🥟</span><strong>Chinese</strong></button>
+          <button class="category" data-category="Thai & SE Asian"><span class="category-emoji">🍜</span><strong>Thai/Asian</strong></button>
+          <button class="category" data-category="Mexican & Latin"><span class="category-emoji">🌮</span><strong>Mexican</strong></button>
+          <button class="category" data-category="Middle Eastern"><span class="category-emoji">🥙</span><strong>Middle East</strong></button>
+          <button class="category" data-category="French & Bistro"><span class="category-emoji">🥖</span><strong>French</strong></button>
+          <button class="category" data-category="European & Pub"><span class="category-emoji">🍖</span><strong>European</strong></button>
+          <button class="category" data-category="Healthy & Bowls"><span class="category-emoji">🥗</span><strong>Healthy</strong></button>
+          <button class="category" data-category="African Dishes"><span class="category-emoji">🍲</span><strong>African</strong></button>
+          <button class="category" data-category="Desserts & Bakes"><span class="category-emoji">🍰</span><strong>Desserts</strong></button>
+          <button class="category" data-category="Beverages & Drinks"><span class="category-emoji">🧋</span><strong>Beverages</strong></button>
         </div>
       </section>
 
@@ -197,6 +241,9 @@
     </section>
   </div>
 
+  <!-- Supabase Centralized Cloud Database & Realtime SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/food-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>

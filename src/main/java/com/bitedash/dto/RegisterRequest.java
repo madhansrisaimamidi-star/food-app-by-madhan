@@ -1,1 +1,17 @@
-package com.bitedash.dto; import jakarta.validation.constraints.*; public record RegisterRequest(@NotBlank @Size(max=100) String name,@NotBlank @Email @Size(max=150) String email,@NotBlank @Size(min=6,max=100) String password){}
+package com.bitedash.dto;
+
+import com.bitedash.entity.Role;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RegisterRequest(
+    @NotBlank @Size(max = 100) String name,
+    @NotBlank @Email @Size(max = 150) String email,
+    @NotBlank @Size(min = 6, max = 100) String password,
+    Role role
+) {
+    public RegisterRequest(String name, String email, String password) {
+        this(name, email, password, Role.CUSTOMER);
+    }
+}

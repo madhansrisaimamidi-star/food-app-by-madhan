@@ -41,13 +41,16 @@
       <h2>Welcome back 👋</h2>
       <p>Log in to continue ordering your favourites.</p>
       <div class="demo-note">
-        <strong>Demo Isolated Accounts:</strong>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button type="button" class="demo-user-pill" data-fill-email="alex@email.com" data-fill-pass="password123" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;font-size:12px;cursor:pointer;font-weight:600">
-            👤 Alex Smith
+        <strong>Demo Quick Login Accounts:</strong>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button type="button" class="demo-user-pill" data-fill-email="alex@email.com" data-fill-pass="password123" style="flex:1;min-width:100px;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;font-size:11.5px;cursor:pointer;font-weight:600">
+            👤 Alex (User)
           </button>
-          <button type="button" class="demo-user-pill" data-fill-email="priya@email.com" data-fill-pass="password123" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;font-size:12px;cursor:pointer;font-weight:600">
-            👤 Priya Sharma
+          <button type="button" class="demo-user-pill" data-fill-email="priya@email.com" data-fill-pass="password123" style="flex:1;min-width:100px;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;font-size:11.5px;cursor:pointer;font-weight:600">
+            👤 Priya (User)
+          </button>
+          <button type="button" class="demo-user-pill" data-fill-email="admin@foodieexpress.com" data-fill-pass="admin123" style="flex:1;min-width:120px;padding:6px 8px;border-radius:6px;border:1px solid #d8b4fe;background:#f3e8ff;color:#7c3aed;font-size:11.5px;cursor:pointer;font-weight:700">
+            🛡️ Admin (System)
           </button>
         </div>
       </div>
@@ -72,6 +75,9 @@
       <a class="back-link" href="landing.html">← Back to home</a>
     </section>
   </main>
+  <!-- Supabase Centralized Cloud Database & Realtime SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
 </body>

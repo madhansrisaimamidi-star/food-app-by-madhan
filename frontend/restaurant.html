@@ -278,6 +278,9 @@
 
   <div id="rToast"></div>
 
+  <!-- Supabase Centralized Cloud Database & Realtime SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/food-data.js"></script>
   <script src="js/api.js"></script>
   <script>
@@ -288,19 +291,26 @@
 
     /* ── Unsplash photo map ── */
     const CAT_PHOTOS = {
-      Pizza:"1565299624946-b28f40a0ae38", Burgers:"1568901346375-23c9450c58cd",
-      Biryani:"1565557623262-b51c2513a641", "South Indian":"1567620905732-2d1ec7ab7445",
-      Chinese:"1569718157624-e67bec5b5f17", Desserts:"1563729784474-d77dde43e61d",
-      Beverages:"1495474472287-4d71bcdd2085", Healthy:"1512621776951-a57141f2eefd",
-      default:"1504674900247-0877df9cc836",
+      Pizza:               "1565299624946-b28f40a0ae38",
+      Burgers:             "1568901346375-23c9450c58cd",
+      "Biryani & Rice":    "1563379091339-03b21ab4a4f8",
+      "Pasta & Italian":   "1551183053-bf91a1d81141",
+      "Sushi & Japanese":  "1579871494447-9811cf80d66c",
+      "Korean & BBQ":      "1590301157890-4810ed352733",
+      "Chinese & Dim Sum": "1496116218417-1a781b1c416c",
+      "Thai & SE Asian":   "1559847844-5315695dadae",
+      "Mexican & Latin":   "1551504734-5ee1c4a1479b",
+      "Middle Eastern":    "1529006557810-274b9b2fc783",
+      "French & Bistro":   "1502998070258-dc1338445ac2",
+      "European & Pub":    "1579208030886-b937da0925dc",
+      "Healthy & Bowls":   "1546069901-ba9599a7e63c",
+      "African Dishes":    "1546833999-b9f581a1996d",
+      "Desserts & Bakes":  "1533134242443-d4fd215305ad",
+      "Beverages & Drinks":"1495474472287-4d71bcdd2085",
+      default:             "1504674900247-0877df9cc836"
     };
     /* Per-category food item photos */
-    const FOOD_PHOTOS = {
-      Pizza:"1565299624946-b28f40a0ae38", Burgers:"1568901346375-23c9450c58cd",
-      Biryani:"1565557623262-b51c2513a641", "South Indian":"1567620905732-2d1ec7ab7445",
-      Chinese:"1569718157624-e67bec5b5f17", Desserts:"1563729784474-d77dde43e61d",
-      Beverages:"1495474472287-4d71bcdd2085", Healthy:"1512621776951-a57141f2eefd",
-    };
+    const FOOD_PHOTOS = { ...CAT_PHOTOS };
     const foodPhoto = (cat, w=200, h=160) => {
       const id = FOOD_PHOTOS[cat] || "1504674900247-0877df9cc836";
       return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=75`;
@@ -313,16 +323,17 @@
     const items = foodItems.filter(f => f.restaurantId === rest.id);
 
     /* ── Hero ── */
-    const heroId = CAT_PHOTOS[rest.category] || CAT_PHOTOS.default;
-    document.getElementById("heroImg").src = `https://images.unsplash.com/photo-${heroId}?auto=format&fit=crop&w=1400&h=480&q=80`;
+    const heroImgUrl = (rest.image && rest.image.startsWith("http")) ? rest.image : `https://images.unsplash.com/photo-${CAT_PHOTOS[rest.category] || CAT_PHOTOS.default}?auto=format&fit=crop&w=1400&h=480&q=80`;
+    document.getElementById("heroImg").src = heroImgUrl;
     document.getElementById("heroImg").alt = rest.name;
     document.title = `${rest.name} — FoodieExpress`;
     document.getElementById("rName").textContent = rest.name;
     document.getElementById("rPills").innerHTML = [
+      `<span class="r-pill" style="background:#eef2ff;color:#4f46e5;font-weight:700">${rest.origin || "🌍 World Cuisine"}</span>`,
       `<span class="r-pill">★ ${rest.rating}</span>`,
       `<span class="r-pill">⏱ ${rest.time}</span>`,
       `<span class="r-pill">${rest.cuisine}</span>`,
-      `<span class="r-pill green">✓ FSSAI Certified</span>`,
+      `<span class="r-pill green">✓ Authentic Recipes</span>`,
     ].join("");
 
     /* ── Stats ── */
@@ -427,8 +438,8 @@
           ${grouped[cat].map(item => `
             <div class="food-item" onclick="addToCart(${JSON.stringify(item).replace(/"/g,'&quot;')})">
               <div class="food-item-photo">
-                <img src="${foodPhoto(item.category)}" alt="${item.name}" loading="lazy">
-                <div class="veg-dot ${item.vegetarian?"veg":"nonveg"}"></div>
+                <img src="${item.imageUrl || foodPhoto(item.category)}" alt="${item.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=200&h=160&q=75'">
+                <div class="veg-dot ${item.vegetarian ? "veg" : "nonveg"}"></div>
               </div>
               <div class="food-item-info">
                 <h4>${item.name}</h4>
@@ -437,6 +448,9 @@
                   <div>
                     <span class="food-price">₹${item.price}</span>
                     <span class="food-tag" style="margin-left:8px">★ ${item.rating}</span>
+                    <span style="font-size:10px;margin-left:6px;font-weight:700;color:${item.vegetarian ? (item.vegan ? "#228b22" : "#3fa278") : "#d04040"}">
+                      ${item.vegan ? "🌿 Vegan" : item.vegetarian ? "● Veg" : "● Non-veg"} ${item.spiceLevel > 0 ? ("🌶️".repeat(item.spiceLevel)) : ""}
+                    </span>
                   </div>
                   <button class="add-item-btn" data-add-id="${item.id}" aria-label="Add ${item.name}" onclick="event.stopPropagation();addToCart(${JSON.stringify(item).replace(/"/g,'&quot;')})">+</button>
                 </div>

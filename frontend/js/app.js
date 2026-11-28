@@ -13,6 +13,7 @@
   const { restaurants, foodItems, categories } = window.foodData;
   const favorites = new Set();
   let selectedCategory = "All";
+  let selectedCountry = "All";
   let activeView = "overview";
   let activeCoupon = "WELCOME30";
   let etaCountdownTimer = null;
@@ -44,13 +45,37 @@
     const emailEl = $("#userEmail");
     const avatarEl = $("#userAvatar");
     const greetingEl = $("#greetingHeading");
+    const roleBadgeEl = $("#userRoleBadge");
+    const adminLink = $("#adminSidebarLink");
 
     if (user) {
+      const isAdmin = user.role === "ADMIN" || user.isAdmin;
       if (nameEl) nameEl.textContent = user.name;
       if (emailEl) emailEl.textContent = user.email;
       if (avatarEl) {
         const initials = user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() || "U";
         avatarEl.textContent = initials;
+        if (isAdmin) {
+          avatarEl.style.background = "linear-gradient(135deg, #7c3aed, #a855f7)";
+          avatarEl.style.color = "#fff";
+        } else {
+          avatarEl.style.background = "";
+          avatarEl.style.color = "";
+        }
+      }
+      if (roleBadgeEl) {
+        if (isAdmin) {
+          roleBadgeEl.textContent = "🛡️ Admin";
+          roleBadgeEl.style.background = "#f3e8ff";
+          roleBadgeEl.style.color = "#7c3aed";
+        } else {
+          roleBadgeEl.textContent = "👤 Customer";
+          roleBadgeEl.style.background = "#eaf7f0";
+          roleBadgeEl.style.color = "#3fa278";
+        }
+      }
+      if (adminLink) {
+        adminLink.style.display = isAdmin ? "flex" : "none";
       }
       if (greetingEl) {
         const h = new Date().getHours();
@@ -67,28 +92,48 @@
 
     openModal(`
       <p class="eyebrow">Session Security &amp; Authorization</p>
-      <h2>Authorized Accounts</h2>
+      <h2>Authorized Accounts Switcher</h2>
       <p style="color:var(--muted);font-size:12.5px;margin:2px 0 20px">
-        Switch between isolated user accounts to verify that <strong>User A never sees User B's orders or cart</strong>.
+        Switch between <strong>Customer (User)</strong> accounts and the <strong>System Admin</strong> account:
+        <br>
+        • <strong>Users</strong> have private carts and private orders.
+        <br>
+        • <strong>Admins</strong> can view all registered users and all system orders stored in the database.
       </p>
       
       <div class="account-switch-list">
-        ${demoAccounts.map(acc => `
-          <div class="account-switch-card ${acc.id === currentUser.id ? 'active-account' : ''}" data-switch-id="${acc.id}">
-            <div class="profile-avatar">${acc.name.split(" ").map(w=>w[0]).join("").slice(0,2)}</div>
-            <div style="flex:1">
-              <strong>${acc.name} ${acc.id === currentUser.id ? '<span class="status-pill status-placed" style="font-size:10px;padding:2px 6px">Active</span>' : ''}</strong>
-              <small style="color:var(--muted);display:block">${acc.email}</small>
-              <span style="font-size:10.5px;color:#3fa278">Private session token: <code>${acc.token.slice(0,18)}…</code></span>
+        ${demoAccounts.map(acc => {
+      const isAccAdmin = acc.role === "ADMIN";
+      const isActive = acc.id === currentUser.id;
+      return `
+          <div class="account-switch-card ${isActive ? 'active-account' : ''}" data-switch-id="${acc.id}">
+            <div class="profile-avatar" style="${isAccAdmin ? 'background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff' : ''}">
+              ${acc.name.split(" ").map(w => w[0]).join("").slice(0, 2)}
             </div>
-            ${acc.id !== currentUser.id ? `<button class="primary-button" style="padding:6px 14px;font-size:12px;height:auto">Switch</button>` : ''}
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px">
+                <strong>${acc.name}</strong>
+                <span class="status-pill ${isAccAdmin ? 'status-cancelled' : 'status-delivered'}" style="font-size:9.5px;padding:2px 6px;${isAccAdmin ? 'background:#f3e8ff;color:#7c3aed' : ''}">
+                  ${isAccAdmin ? '🛡️ ADMIN' : '👤 CUSTOMER'}
+                </span>
+                ${isActive ? '<span class="status-pill status-placed" style="font-size:9.5px;padding:2px 6px">Active</span>' : ''}
+              </div>
+              <small style="color:var(--muted);display:block">${acc.email}</small>
+              <span style="font-size:10.5px;color:${isAccAdmin ? '#7c3aed' : '#3fa278'}">
+                ${isAccAdmin ? 'Full database & orders access' : 'Private session token: <code>' + acc.token.slice(0, 14) + '…</code>'}
+              </span>
+            </div>
+            ${!isActive ? `<button class="primary-button" style="padding:6px 14px;font-size:12px;height:auto">Switch</button>` : ''}
           </div>
-        `).join("")}
+        `}).join("")}
       </div>
 
-      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:10px">
-        <a href="register.html" class="primary-button" style="flex:1;text-align:center;height:42px;display:grid;place-items:center;font-size:13px">
-          + Register New Isolated User
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap">
+        <a href="admin.html" class="primary-button" style="flex:1;text-align:center;height:42px;display:grid;place-items:center;font-size:13px;background:linear-gradient(135deg,#7c3aed,#a855f7)">
+          🛡️ Open Admin Portal
+        </a>
+        <a href="register.html" class="link-button" style="padding:0 14px;height:42px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px">
+          + Register User
         </a>
         <button id="modalLogoutBtn" class="link-button" style="color:var(--muted);font-size:13px;padding:0 12px">
           Log out
@@ -129,18 +174,22 @@
     const text = $("#apiStatusText");
     if (!pill || !text) return;
 
-    if (online) {
+    if (online && (online.isSupabase || online.isFirebase)) {
+      pill.className = "api-status-pill online";
+      text.textContent = "⚡ Supabase Realtime (Connected)";
+      pill.title = "Connected to Supabase Central Cloud Database with two-way Realtime synchronization.";
+    } else if (online && (online.online || online === true)) {
       pill.className = "api-status-pill online";
       text.textContent = "REST API Online (8080)";
       pill.title = "Connected to live Spring Boot REST API. Real database operations active.";
     } else {
       pill.className = "api-status-pill offline";
       text.textContent = "Offline Demo Mode";
-      pill.title = "Spring Boot backend offline. Utilizing high-fidelity local isolated storage.";
+      pill.title = "Local storage active. Add Firebase keys in js/firebase-config.js for real-time cloud sync.";
     }
   }
 
-  window.addEventListener("foodie-backend-status", e => updateBackendStatusPill(e.detail.online));
+  window.addEventListener("foodie-backend-status", e => updateBackendStatusPill(e.detail));
   window.addEventListener("foodie-user-changed", () => {
     updateAuthUI();
     updateCartUI();
@@ -148,17 +197,32 @@
 
   /* ── Photos & Category Mapping ────────────────────────────── */
   const CAT_PHOTOS = {
-    Pizza:          "1565299624946-b28f40a0ae38",
-    Burgers:        "1568901346375-23c9450c58cd",
-    Biryani:        "1565557623262-b51c2513a641",
+    Pizza: "1565299624946-b28f40a0ae38",
+    Burgers: "1568901346375-23c9450c58cd",
+    "Biryani & Rice": "1563379091339-03b21ab4a4f8",
+    "Pasta & Italian": "1551183053-bf91a1d81141",
+    "Sushi & Japanese": "1579871494447-9811cf80d66c",
+    "Korean & BBQ": "1590301157890-4810ed352733",
+    "Chinese & Dim Sum": "1496116218417-1a781b1c416c",
+    "Thai & SE Asian": "1559847844-5315695dadae",
+    "Mexican & Latin": "1551504734-5ee1c4a1479b",
+    "Middle Eastern": "1529006557810-274b9b2fc783",
+    "French & Bistro": "1502998070258-dc1338445ac2",
+    "European & Pub": "1579208030886-b937da0925dc",
+    "Healthy & Bowls": "1512621776951-a57141f2eefd",
+    "African Dishes": "1546833999-b9f581a1996d",
+    "Desserts & Bakes": "1533134242443-d4fd215305ad",
+    "Beverages & Drinks": "1495474472287-4d71bcdd2085",
+    Biryani: "1563379091339-03b21ab4a4f8",
     "South Indian": "1567620905732-2d1ec7ab7445",
-    Chinese:        "1569718157624-e67bec5b5f17",
-    Desserts:       "1563729784474-d77dde43e61d",
-    Beverages:      "1495474472287-4d71bcdd2085",
-    Healthy:        "1512621776951-a57141f2eefd",
-    default:        "1504674900247-0877df9cc836",
+    Chinese: "1496116218417-1a781b1c416c",
+    Desserts: "1533134242443-d4fd215305ad",
+    Beverages: "1495474472287-4d71bcdd2085",
+    Healthy: "1512621776951-a57141f2eefd",
+    default: "1504674900247-0877df9cc836",
   };
   const photoUrl = r => {
+    if (r.image && r.image.startsWith("http")) return r.image;
     const id = CAT_PHOTOS[r.category] || CAT_PHOTOS.default;
     return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&h=380&q=80`;
   };
@@ -182,7 +246,7 @@
   /* ── Render Restaurants ───────────────────────────────────── */
   function renderRestaurants(skipSkeleton = false) {
     if (!skipSkeleton) {
-      grid.innerHTML = Array.from({length: 6}, () => `
+      grid.innerHTML = Array.from({ length: 6 }, () => `
         <article class="restaurant-card skeleton-card">
           <div class="skeleton-img"></div>
           <div class="card-info">
@@ -199,11 +263,14 @@
 
   function _doRender() {
     const query = input.value.toLowerCase().trim();
-    const list = restaurants.filter(r =>
-      (selectedCategory === "All" || r.category === selectedCategory) &&
-      `${r.name} ${r.cuisine}`.toLowerCase().includes(query) &&
-      (activeView !== "favorites" || favorites.has(r.name))
-    );
+    const list = restaurants.filter(r => {
+      const matchCat = (selectedCategory === "All" || r.category === selectedCategory || (selectedCategory === "Pizza" && r.category.includes("Pizza")));
+      const matchCountry = (selectedCountry === "All" || r.country === selectedCountry || (r.origin && r.origin.includes(selectedCountry)));
+      const matchQuery = !query || `${r.name} ${r.cuisine} ${r.country || ""} ${r.origin || ""} ${r.category} ${r.description || ""}`.toLowerCase().includes(query) ||
+        foodItems.some(f => f.restaurantId === r.id && f.name.toLowerCase().includes(query));
+      const matchFav = (activeView !== "favorites" || favorites.has(r.name));
+      return matchCat && matchCountry && matchQuery && matchFav;
+    });
 
     $("#restaurantHeading").textContent = activeView === "favorites" ? "Your favourites" : "Popular near you";
 
@@ -212,7 +279,7 @@
         <div class="empty-state" style="grid-column:1/-1">
           <div class="empty-icon">${activeView === "favorites" ? "🤍" : "🔍"}</div>
           <h3>${activeView === "favorites" ? "No favourites yet" : "No matches found"}</h3>
-          <p>${activeView === "favorites" ? "Tap the heart on any restaurant card to save it here." : "Try a different search term or category."}</p>
+          <p>${activeView === "favorites" ? "Tap the heart on any restaurant card to save it here." : "Try a different search term, country or cuisine."}</p>
         </div>`;
       return;
     }
@@ -221,6 +288,7 @@
       <article class="restaurant-card" data-restaurant-id="${r.id}">
         <div class="food-image-real">
           <img src="${photoUrl(r)}" alt="${r.name}" loading="lazy">
+          <div class="card-origin-pill">${r.origin || "🌍 Global"}</div>
           <button class="heart-button ${favorites.has(r.name) ? "liked" : ""}" data-favorite="${r.name}" aria-label="Favourite">
             ${favorites.has(r.name) ? "♥" : "♡"}
           </button>
@@ -403,22 +471,45 @@
     const isDelivered = order.status === "Delivered";
     const isCancelled = order.status === "Cancelled";
 
-    // Progress percentage for animated line & scooter position
-    const progressPercent = isCancelled ? 0 : Math.min(100, Math.round((currentStepIdx / (STATUS_STEPS.length - 1)) * 100));
+    const now = Date.now();
+    const orderTime = order.orderedAt ? new Date(order.orderedAt).getTime() : now;
+    const totalDuration = (order.estimatedDeliverySeconds || (order.etaMinutes ? order.etaMinutes * 60 : 1080)) * 1000;
+    const targetDeliveredTime = (order.stageSchedule && order.stageSchedule.deliveredAt) ? order.stageSchedule.deliveredAt : (orderTime + totalDuration);
+    const elapsed = Math.max(0, now - orderTime);
+    const timeRatio = Math.min(0.95, elapsed / Math.max(1, targetDeliveredTime - orderTime));
+    const stepRatio = currentStepIdx / (STATUS_STEPS.length - 1);
+    const progressPercent = isDelivered ? 100 : (isCancelled ? 0 : Math.min(100, Math.round(Math.max(timeRatio, stepRatio) * 100)));
 
     const trackerContent = `
       <div class="live-tracker-wrapper">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
           <div>
-            <span class="auth-badge" style="font-size:10px;background:#eaf7f0;color:#3fa278;padding:2px 8px;border-radius:6px;font-weight:700">
-              🔒 Order ID: ${order.id}
-            </span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="auth-badge" style="font-size:10px;background:#eaf7f0;color:#3fa278;padding:2px 8px;border-radius:6px;font-weight:700">
+                🔒 Order ID: ${order.id}
+              </span>
+              <span class="auth-badge" style="font-size:9.5px;background:#f3f0ff;color:#7c3aed;padding:2px 6px;border-radius:6px;font-weight:700">
+                ⏱️ 15–20 Mins Delivery
+              </span>
+            </div>
             <h2 style="margin:4px 0 2px;font-size:22px">${order.name}</h2>
             <p style="color:var(--muted);font-size:12px;margin:0">${order.items} · ${order.total}</p>
           </div>
-          <span class="status-pill ${isDelivered ? 'status-delivered' : isCancelled ? 'status-cancelled' : 'status-placed'}">
-            ${order.status}
-          </span>
+          <div style="text-align:right">
+            <span class="status-pill ${isDelivered ? 'status-delivered' : isCancelled ? 'status-cancelled' : 'status-placed'}">
+              ${order.status}
+            </span>
+            ${(!isDelivered && !isCancelled) ? `
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px;align-items:center">
+                <button id="fastTrackBtn" class="link-button" style="font-size:11px;color:#7c3aed;font-weight:700" title="Simulate full 15-20 min delivery rapidly in 20 seconds">
+                  ⏩ 20s Demo
+                </button>
+                <button id="fastForwardBtn" class="link-button" style="font-size:11px;color:var(--orange);font-weight:700" title="Simulate instant on-time delivery">
+                  ⚡ Deliver
+                </button>
+              </div>
+            ` : ''}
+          </div>
         </div>
 
         <!-- Animated Route Map & Live Delivery Scooter -->
@@ -426,23 +517,27 @@
           <div class="map-backdrop">
             <svg class="route-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
               <path class="route-track-bg" d="M 30 60 Q 140 20 200 60 T 370 60" />
-              <path class="route-track-fill" d="M 30 60 Q 140 20 200 60 T 370 60" stroke-dashoffset="${340 - (340 * (progressPercent / 100))}" />
+              <path class="route-track-fill" d="M 30 60 Q 140 20 200 60 T 370 60"
+                style="${isDelivered ? 'stroke: #3fa278;' : ''}"
+                stroke-dashoffset="${340 - (340 * (progressPercent / 100))}" />
             </svg>
             
             <!-- Restaurant Pin -->
-            <div class="map-pin rest-pin" title="Restaurant">
+            <div class="map-pin rest-pin" title="Restaurant Kitchen">
               <span>🏪</span>
               <small>Kitchen</small>
             </div>
 
             <!-- Animated Delivery Scooter -->
             <div class="map-scooter" style="left: calc(30px + (100% - 60px) * ${progressPercent / 100})">
-              <div class="scooter-bubble ${order.status === 'Out for delivery' ? 'pulsing' : ''}">🛵</div>
+              <div class="scooter-bubble ${order.status === 'Out for delivery' ? 'pulsing' : ''}" style="${isDelivered ? 'background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 4px 16px rgba(16,185,129,0.6)' : ''}">
+                ${isDelivered ? '🏠' : '🛵'}
+              </div>
             </div>
 
             <!-- Customer Home Pin -->
             <div class="map-pin home-pin" title="Your Delivery Address">
-              <span>🏠</span>
+              <span>${isDelivered ? '🏡' : '🏠'}</span>
               <small>Home</small>
             </div>
           </div>
@@ -450,13 +545,15 @@
           <!-- Live ETA Countdown -->
           <div class="live-eta-banner">
             <div>
-              <span style="font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;color:var(--muted)">ESTIMATED ARRIVAL</span>
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;color:rgba(255,255,255,0.7)">
+                ${isDelivered ? 'DELIVERY STATUS' : 'ESTIMATED ARRIVAL (15–20 MINS)'}
+              </span>
               <div class="eta-clock" id="liveEtaClock">
-                ${isDelivered ? '🎉 Order Delivered!' : isCancelled ? '❌ Order Cancelled' : '⏱ Calculating arrival…'}
+                ${isDelivered ? '🎉 Order Delivered Fresh!' : isCancelled ? '❌ Order Cancelled' : '⏱ Calculating arrival…'}
               </div>
             </div>
             <div style="text-align:right">
-              <span style="font-size:11px;color:var(--muted)">Destination</span>
+              <span style="font-size:11px;color:rgba(255,255,255,0.7)">Destination</span>
               <strong style="display:block;font-size:12.5px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${order.deliveryAddress || "Home"}</strong>
             </div>
           </div>
@@ -476,13 +573,29 @@
           }).join("")}
         </div>
 
+        <!-- Delivered Celebration Banner -->
+        ${isDelivered ? `
+          <div class="delivered-celebration-card" style="background:linear-gradient(135deg,#eaf7f0 0%,#d2f4e3 100%);border:1.5px solid #a3e7c8;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
+            <span style="font-size:28px">🎉</span>
+            <div style="flex:1">
+              <strong style="color:#217346;font-size:14px;display:block">Food Delivered Fresh &amp; On Time!</strong>
+              <p style="margin:2px 0 0;font-size:12px;color:#2f5842">Your food has arrived at your doorstep. Order status is automatically updated to <strong>DELIVERED</strong> in the Admin database.</p>
+            </div>
+            <span class="auth-badge" style="background:#217346;color:#fff;font-size:10px;padding:3px 8px;border-radius:6px;font-weight:700">
+              Admin DB Synced ✓
+            </span>
+          </div>
+        ` : ''}
+
         <!-- Driver Card -->
         ${order.driver && !isCancelled ? `
           <div class="driver-info-card">
-            <div class="driver-avatar">RK</div>
+            <div class="driver-avatar" style="${isDelivered ? 'background:#10b981' : ''}">RK</div>
             <div style="flex:1">
               <strong>${order.driver.name} <span style="color:#e59819">★ ${order.driver.rating}</span></strong>
-              <small style="color:var(--muted);display:block">${order.driver.vehicle}</small>
+              <small style="color:var(--muted);display:block">
+                ${isDelivered ? 'Delivered successfully with safe handling' : order.driver.vehicle}
+              </small>
             </div>
             <div style="display:flex;gap:8px">
               <button class="driver-btn" onclick="alert('Calling rider at ${order.driver.phone}…')">📞 Call</button>
@@ -492,14 +605,17 @@
         ` : ''}
 
         <!-- Actions -->
-        <div style="display:flex;gap:10px;margin-top:16px">
+        <div style="display:flex;gap:10px;margin-top:16px;align-items:center">
           ${(!isDelivered && !isCancelled) ? `
             <button class="link-button" id="cancelOrderActionBtn" style="color:#d04040;font-size:13px;font-weight:600">
               Cancel Order
             </button>
           ` : ''}
+          ${isDelivered ? `
+            <span style="font-size:12px;color:var(--muted)">Rate your delivery: ⭐⭐⭐⭐⭐</span>
+          ` : ''}
           <button class="primary-button" id="closeTrackerBtn" style="margin-left:auto;padding:0 24px;height:42px">
-            Done <span>→</span>
+            ${isDelivered ? 'Awesome, Thanks! 😋' : 'Done <span>→</span>'}
           </button>
         </div>
       </div>
@@ -509,24 +625,60 @@
 
     // Live countdown calculation
     if (!isDelivered && !isCancelled) {
-      let remainingSec = (order.etaMinutes || 24) * 60;
       const clock = $("#liveEtaClock");
       if (etaCountdownTimer) clearInterval(etaCountdownTimer);
-      etaCountdownTimer = setInterval(() => {
+
+      const updateClock = () => {
+        const curNow = Date.now();
+        const oTime = order.orderedAt ? new Date(order.orderedAt).getTime() : curNow;
+        const oDuration = (order.estimatedDeliverySeconds || (order.etaMinutes ? order.etaMinutes * 60 : 1080)) * 1000;
+        const targetDeliveredTime = (order.stageSchedule && order.stageSchedule.deliveredAt) ? order.stageSchedule.deliveredAt : (oTime + oDuration);
+        const remainingMs = Math.max(0, targetDeliveredTime - curNow);
+        const remainingSec = Math.ceil(remainingMs / 1000);
+
         if (remainingSec <= 0) {
           clearInterval(etaCountdownTimer);
-          if (clock) clock.textContent = "Arriving any moment!";
+          if (clock) clock.textContent = "🎉 Food Arrived!";
           return;
         }
-        remainingSec--;
+
         const m = Math.floor(remainingSec / 60);
         const s = remainingSec % 60;
-        if (clock) clock.textContent = `⏱ ~${m}m ${s < 10 ? '0' : ''}${s}s`;
-      }, 1000);
+        if (clock) clock.textContent = `⏱ ~${m}m ${s < 10 ? '0' : ''}${s}s (On-time)`;
+      };
+
+      updateClock();
+      etaCountdownTimer = setInterval(updateClock, 1000);
     }
 
     const closeBtn = $("#closeTrackerBtn");
     if (closeBtn) closeBtn.onclick = closeModal;
+
+    const fastTrackBtn = $("#fastTrackBtn");
+    if (fastTrackBtn) {
+      fastTrackBtn.onclick = () => {
+        fastTrackBtn.disabled = true;
+        fastTrackBtn.textContent = "⏩ Fast-tracking…";
+        const fastOrder = foodieApi.fastTrackDelivery(order.id, 20);
+        if (fastOrder) {
+          showToast(`⏩ Fast-tracking 15–20 min delivery simulation over 20s!`);
+          renderLiveTracker(fastOrder);
+        }
+      };
+    }
+
+    const fastForwardBtn = $("#fastForwardBtn");
+    if (fastForwardBtn) {
+      fastForwardBtn.onclick = () => {
+        fastForwardBtn.disabled = true;
+        fastForwardBtn.textContent = "⚡ Delivering…";
+        const deliveredOrder = foodieApi.fastForwardDelivery(order.id);
+        if (deliveredOrder) {
+          showToast(`⚡ Order ${order.id} delivered! Admin database auto-updated.`);
+          renderLiveTracker(deliveredOrder);
+        }
+      };
+    }
 
     const cancelBtn = $("#cancelOrderActionBtn");
     if (cancelBtn) {
@@ -545,11 +697,16 @@
     const backdrop = $("#modalBackdrop");
     if (backdrop && backdrop.classList.contains("visible")) {
       const active = foodieApi.getActiveTrackingOrder();
-      if (active && active.id === e.detail.id) {
+      if (active && (active.id === e.detail.id || active.numericId === e.detail.numericId)) {
         renderLiveTracker(e.detail);
       }
     }
   });
+
+  window.addEventListener("foodie-order-delivered", e => {
+    showToast(`🎉 Ding Dong! Order ${e.detail.id} has been delivered on time! (Admin database updated to Delivered)`, 4500);
+  });
+
 
   /* ── Views & Navigation ───────────────────────────────────── */
   async function showView(view) {
@@ -646,7 +803,7 @@
         <p class="eyebrow">Account Security &amp; Profile</p>
         <h2>Your Profile</h2>
         <div class="profile-head" style="margin-bottom:18px">
-          <div class="profile-avatar">${user.name.split(" ").map(w=>w[0]).join("").slice(0,2)}</div>
+          <div class="profile-avatar">${user.name.split(" ").map(w => w[0]).join("").slice(0, 2)}</div>
           <div>
             <strong style="font-size:15px">${user.name}</strong>
             <p style="color:var(--muted);font-size:12px;margin:2px 0 4px">${user.email}</p>
@@ -711,7 +868,7 @@
         </div>
       `);
 
-      $("#darkSettingSwitch").onclick = function() {
+      $("#darkSettingSwitch").onclick = function () {
         this.classList.toggle("on");
         applyDarkMode(this.classList.contains("on"));
       };
@@ -723,15 +880,25 @@
       const orders = await foodieApi.getOrders();
       const activeCount = orders.filter(o => o.status !== "Delivered" && o.status !== "Cancelled").length;
       document.querySelectorAll(".nav-count").forEach(el => el.textContent = activeCount);
-    } catch {}
+    } catch { }
   }
 
   /* ── Category Click Handlers ──────────────────────────────── */
   document.querySelectorAll(".category").forEach(btn => {
     btn.onclick = () => {
-      document.querySelector(".category.active").classList.remove("active");
+      document.querySelector(".category.active")?.classList.remove("active");
       btn.classList.add("active");
       selectedCategory = btn.dataset.category;
+      renderRestaurants();
+    };
+  });
+
+  /* ── World Country Flag Pills Click Handlers ───────────────── */
+  document.querySelectorAll(".country-pill").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".country-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCountry = btn.dataset.country;
       renderRestaurants();
     };
   });
@@ -947,4 +1114,25 @@
   renderRestaurants();
   updateCartUI();
   updateNavCounts();
+
+  // Handle URL hash navigation for orders and live tracker
+  if (window.location.hash === "#orders") {
+    const active = foodieApi.getActiveTrackingOrder();
+    if (active && active.status !== "Cancelled" && active.status !== "Delivered") {
+      setTimeout(() => renderLiveTracker(active), 350);
+    } else {
+      setTimeout(() => showView("orders"), 350);
+    }
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#orders") {
+      const active = foodieApi.getActiveTrackingOrder();
+      if (active && active.status !== "Cancelled" && active.status !== "Delivered") {
+        renderLiveTracker(active);
+      } else {
+        showView("orders");
+      }
+    }
+  });
 })();
