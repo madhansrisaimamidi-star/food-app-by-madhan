@@ -1,20 +1,13 @@
-$toolsMvn = "C:\Users\MADHAN SRI SAI\Tools\apache-maven-3.9.9\bin"
-if (Test-Path $toolsMvn) {
-    $env:PATH = "$toolsMvn;$env:PATH"
-}
-
 Write-Host "========================================================" -ForegroundColor Cyan
-Write-Host "  FoodieExpress Spring Boot Backend Server" -ForegroundColor Cyan
-Write-Host "  Base URL: http://localhost:8080/api" -ForegroundColor Green
-Write-Host "  H2 DB Console: http://localhost:8080/h2-console" -ForegroundColor Green
+Write-Host "  FoodieExpress Node.js Express + MongoDB Atlas Backend" -ForegroundColor Green
+Write-Host "  API Base: http://localhost:5000/api" -ForegroundColor Yellow
+Write-Host "  Socket.IO Real-Time Sync: Active on port 5000" -ForegroundColor Magenta
 Write-Host "========================================================" -ForegroundColor Cyan
+Write-Host ""
 
-if (Get-Command mvn -ErrorAction SilentlyContinue) {
-    Write-Host "Starting with Maven (Dev profile with H2 in-memory DB)..." -ForegroundColor Yellow
-    mvn spring-boot:run -Dspring-boot.run.profiles=dev
-} elseif (Test-Path "target\food-app-0.0.1-SNAPSHOT.jar") {
-    Write-Host "Starting with compiled JAR..." -ForegroundColor Yellow
-    java -jar target\food-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    Write-Host "Starting FoodieExpress Node.js backend server..." -ForegroundColor Green
+    npm start
 } else {
-    Write-Host "Maven was not found. Please install Maven or check your PATH." -ForegroundColor Red
+    Write-Host "[ERROR] Node.js was not found. Please install Node.js." -ForegroundColor Red
 }

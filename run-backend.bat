@@ -1,31 +1,20 @@
 @echo off
 setlocal
 echo ========================================================
-echo   FoodieExpress Spring Boot Backend Server
-echo   Port: http://localhost:8080
-echo   H2 Console: http://localhost:8080/h2-console
+echo   FoodieExpress Node.js Express + MongoDB Atlas Backend
+echo   API Base: http://localhost:5000/api
+echo   Socket.IO Real-Time Sync: Active on port 5000
 echo ========================================================
 echo.
 
-:: Add local Tools Maven to PATH if present
-if exist "C:\Users\MADHAN SRI SAI\Tools\apache-maven-3.9.9\bin" (
-    set "PATH=C:\Users\MADHAN SRI SAI\Tools\apache-maven-3.9.9\bin;%PATH%"
-)
-
-where mvn >nul 2>nul
+where node >nul 2>nul
 if %ERRORLEVEL% equ 0 (
-    echo Starting Spring Boot backend with Dev profile (H2 in-memory fallback)...
-    mvn spring-boot:run -Dspring-boot.run.profiles=dev
+    echo Starting FoodieExpress Node.js server...
+    npm start
     goto end
 )
 
-if exist "target\food-app-0.0.1-SNAPSHOT.jar" (
-    echo Starting from target\food-app-0.0.1-SNAPSHOT.jar...
-    java -jar target\food-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
-    goto end
-)
-
-echo [ERROR] Maven was not found. Please install Maven or check your PATH.
+echo [ERROR] Node.js was not found. Please install Node.js from https://nodejs.org
 pause
 
 :end

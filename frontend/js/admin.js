@@ -109,12 +109,13 @@
       btn.classList.add("active");
       activeTab = btn.dataset.tab;
 
-      if (activeTab === "orders") {
-        $("#tabOrdersPanel").style.display = "block";
-        $("#tabUsersPanel").style.display = "none";
-      } else {
-        $("#tabOrdersPanel").style.display = "none";
-        $("#tabUsersPanel").style.display = "block";
+      $("#tabOrdersPanel").style.display = activeTab === "orders" ? "block" : "none";
+      $("#tabUsersPanel").style.display = activeTab === "users" ? "block" : "none";
+      if ($("#tabFoodsPanel")) {
+        $("#tabFoodsPanel").style.display = activeTab === "foods" ? "block" : "none";
+      }
+      if (activeTab === "foods") {
+        loadFoods();
       }
     };
   });
@@ -536,6 +537,162 @@
     loadUsers();
     loadStats();
     showToast("↻ User directory refreshed");
+  });
+
+  /* ── Load & Manage Foods (MongoDB Atlas) ─────────────────── */
+  let currentFoods = [];
+
+  async function loadFoods() {
+    try {
+      const foods = await foodieApi.adminGetFoods();
+      currentFoods = foods;
+      if ($("#badgeFoodsCount")) $("#badgeFoodsCount").textContent = foods.length;
+      renderFoodsTable(foods);
+    } catch (e) {
+      console.warn("Could not load foods", e);
+    }
+  }
+
+  function renderFoodsTable(foods) {
+    const tbody = $("#foodsTableBody");
+    if (!tbody) return;
+
+    if (!foods || !foods.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">No dishes found in MongoDB Atlas. Click "➕ Add New Dish" to add one!</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = foods.map(f => `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <img src="${f.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=60&q=80'}" style="width:38px;height:38px;border-radius:8px;object-fit:cover" alt="${f.name}">
+            <div>
+              <strong style="font-size:13.5px;display:block">${f.name}</strong>
+              <small style="color:var(--muted)">${f.restaurantName || 'FoodieExpress'}</small>
+            </div>
+          </div>
+        </td>
+        <td><span class="auth-badge" style="background:#f3f4f6;color:#374151;font-size:11px;font-weight:600">${f.category}</span></td>
+        <td>${f.countryFlag || '🌍'} ${f.country || f.region || 'Global'}</td>
+        <td>
+          <span style="font-size:11px;padding:2px 8px;border-radius:6px;font-weight:700;${f.diet === 'veg' ? 'background:#eaf7f0;color:#10b981' : f.diet === 'vegan' ? 'background:#ecfdf5;color:#059669' : 'background:#fef2f2;color:#ef4444'}">
+            ${f.diet === 'veg' ? '🌱 Veg' : f.diet === 'vegan' ? '🌿 Vegan' : '🥩 Non-Veg'}
+          </span>
+        </td>
+        <td><strong>₹${Number(f.price).toLocaleString('en-IN')}</strong></td>
+        <td>⭐ ${f.rating || 4.8}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="link-button" data-delete-food-id="${f._id || f.id}" style="color:#ef4444;font-size:12px;font-weight:600" title="Delete from MongoDB Atlas">
+              🗑️ Delete
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    // Attach delete food handlers
+    tbody.querySelectorAll("[data-delete-food-id]").forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.dataset.deleteFoodId;
+        if (!confirm("Are you sure you want to delete this food item from MongoDB Atlas?")) return;
+        try {
+          await foodieApi.adminDeleteFood(id);
+          showToast("✅ Food item removed from MongoDB Atlas");
+          loadFoods();
+        } catch (err) {
+          showToast(`Error: ${err.message}`);
+        }
+      };
+    });
+  }
+
+  // Add Food Item Modal
+  $("#addFoodBtn")?.addEventListener("click", () => {
+    openAddFoodModal();
+  });
+
+  function openAddFoodModal() {
+    openModal(`
+      <div style="padding:10px 0">
+        <h2 style="margin:0 0 4px;font-size:20px">➕ Add New Food Item</h2>
+        <p style="color:var(--muted);font-size:12.5px;margin:0 0 16px">This dish will be saved directly into your cloud MongoDB Atlas database and broadcasted in real time.</p>
+        
+        <form id="addFoodForm" style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Dish Name *</label>
+            <input type="text" id="foodNameInput" required placeholder="e.g. Butter Chicken Bowl" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Price (₹) *</label>
+              <input type="number" id="foodPriceInput" required min="1" placeholder="249" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px">
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Category *</label>
+              <input type="text" id="foodCategoryInput" required placeholder="e.g. Indian, Pizza, Burgers" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Diet</label>
+              <select id="foodDietInput" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px">
+                <option value="veg">🌱 Pure Veg</option>
+                <option value="nonveg">🥩 Non-Veg</option>
+                <option value="vegan">🌿 Vegan</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Country / Region</label>
+              <input type="text" id="foodCountryInput" placeholder="e.g. India" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px">
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Description</label>
+            <textarea id="foodDescInput" rows="2" placeholder="Brief description of flavors and ingredients…" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px"></textarea>
+          </div>
+          <button type="submit" class="primary-button" style="height:42px;margin-top:6px;width:100%">
+            Save Dish to MongoDB Atlas 🍃
+          </button>
+        </form>
+      </div>
+    `);
+
+    $("#addFoodForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("#foodNameInput").value.trim();
+      const price = Number($("#foodPriceInput").value);
+      const category = $("#foodCategoryInput").value.trim();
+      const diet = $("#foodDietInput").value;
+      const country = $("#foodCountryInput").value.trim() || "Global";
+      const description = $("#foodDescInput").value.trim();
+
+      try {
+        await foodieApi.adminAddFood({ name, price, category, diet, country, description });
+        closeModal();
+        showToast(`🎉 "${name}" added to MongoDB Atlas!`);
+        loadFoods();
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    });
+  }
+
+  // Real-time Socket.IO Listeners for Admin
+  window.addEventListener("foodie-order-created", (e) => {
+    loadOrders();
+    loadStats();
+    showToast(`🔔 New Order Received: ${e.detail.orderId || e.detail.id}!`, 4000);
+  });
+
+  window.addEventListener("foodie-tracking-updated", () => {
+    loadOrders();
+    loadStats();
+  });
+
+  window.addEventListener("foodie-food-updated", () => {
+    loadFoods();
   });
 
   // Listen to new orders or status updates from other tabs

@@ -1,11 +1,20 @@
 services:
   - type: web
     name: foodie-express-backend
-    runtime: docker
+    env: node
     plan: free
     region: oregon
-    dockerfilePath: Dockerfile
-    healthCheckPath: /api/restaurants
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
-      - key: SPRING_PROFILES_ACTIVE
-        value: dev
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://food-app-by-madhan.pages.dev

@@ -1,6 +1,25 @@
 {
+  "name": "foodie-express-backend",
+  "version": "1.0.0",
+  "description": "FoodieExpress Node.js Express backend with MongoDB Atlas & Socket.IO Real-time synchronization",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "seed": "node server/seed.js"
+  },
+  "keywords": ["food-delivery", "mongodb-atlas", "socket-io", "express", "mongoose"],
+  "author": "FoodieExpress",
+  "license": "ISC",
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.2"
+    "@supabase/supabase-js": "^2.119.2",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1",
+    "socket.io": "^4.8.4"
   }
 }

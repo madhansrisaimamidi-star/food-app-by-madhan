@@ -5,7 +5,7 @@
  * - Admin: view all registered users and all system orders in the database with status controls.
  */
 (() => {
-  const API_BASE = "http://localhost:8080/api";
+  const API_BASE = (window.FOODIE_CONFIG && window.FOODIE_CONFIG.API_BASE) || "http://localhost:5000/api";
   let isBackendOnline = false;
 
   // Demo accounts with isolated identities & initial histories
@@ -277,6 +277,24 @@
 
   /* ── Probe Backend & Cloud Status ───────────────────────────────── */
   async function probeBackend() {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2000);
+      const res = await fetch(`${API_BASE}/health`, { method: "GET", signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        isBackendOnline = true;
+        const msg = data.database ? "⚡ MongoDB Atlas & Socket.IO (Connected)" : "⚡ Cloud Backend Online";
+        window.dispatchEvent(new CustomEvent("foodie-backend-status", {
+          detail: { online: true, isSupabase: false, isMongo: true, message: msg }
+        }));
+        return true;
+      }
+    } catch {
+      // Backend probe fallback
+    }
+
     if (window.foodieSupabase && window.foodieSupabase.isConfigured()) {
       isBackendOnline = true;
       window.dispatchEvent(new CustomEvent("foodie-backend-status", {
@@ -294,6 +312,7 @@
     } catch {
       isBackendOnline = false;
     }
+
     window.dispatchEvent(new CustomEvent("foodie-backend-status", {
       detail: { online: isBackendOnline, isSupabase: false, message: isBackendOnline ? "REST API Online" : "Local / Offline Mode" }
     }));
@@ -421,9 +440,16 @@
           body: JSON.stringify({ email, password })
         });
         if (res.ok) {
-          const user = await res.json();
+          const data = await res.json();
+          const user = data.user || data;
+          if (data.token) user.token = data.token;
+          user.id = user.id || user._id;
           user.isAdmin = user.role === "ADMIN";
           setCurrentUser(user);
+          if (window.foodieSocket) {
+            window.foodieSocket.joinUser(user.id);
+            if (user.isAdmin) window.foodieSocket.joinAdmin();
+          }
           return { success: true, user };
         } else {
           const err = await res.json().catch(() => ({}));
@@ -527,9 +553,16 @@
           body: JSON.stringify({ name, email, password, role: normalizedRole })
         });
         if (res.ok) {
-          const user = await res.json();
+          const data = await res.json();
+          const user = data.user || data;
+          if (data.token) user.token = data.token;
+          user.id = user.id || user._id;
           user.isAdmin = user.role === "ADMIN";
           setCurrentUser(user);
+          if (window.foodieSocket) {
+            window.foodieSocket.joinUser(user.id);
+            if (user.isAdmin) window.foodieSocket.joinAdmin();
+          }
           return { success: true, user };
         } else {
           const err = await res.json().catch(() => ({}));
@@ -708,26 +741,29 @@
 
         const res = await fetch(`${API_BASE}/orders/my`, { headers });
         if (res.ok) {
-          const serverOrders = await res.json();
+          const rawData = await res.json();
+          const serverOrders = rawData.orders || rawData;
           const localOrders = getLocalUserOrders();
           return serverOrders.map(o => {
-            const matchedLocal = localOrders.find(lo => lo.numericId === o.id || lo.id === `FE-${o.id}`);
+            const orderIdStr = o.orderId || (o._id ? `FE-${String(o._id).slice(-4)}` : `FE-${o.id}`);
+            const matchedLocal = localOrders.find(lo => lo.numericId === o.id || lo.id === orderIdStr);
             return {
-              id: `FE-${o.id}`,
-              numericId: o.id,
-              userId: o.userId || user.id,
-              userName: o.userName || user.name,
-              userEmail: o.userEmail || user.email,
+              id: orderIdStr,
+              _id: o._id,
+              numericId: o.id || Number(orderIdStr.replace(/\D/g, "")) || 2050,
+              userId: o.user || o.userId || user.id,
+              userName: o.customerName || o.userName || user.name,
+              userEmail: o.customerEmail || o.userEmail || user.email,
               name: matchedLocal?.name || (o.items && o.items[0]?.name ? o.items[0].name.split(" ")[0] + " Special" : "FoodieExpress"),
-              items: o.items ? o.items.map(it => `${it.name} × ${it.quantity}`).join(", ") : "Ordered items",
-              itemsList: o.items ? o.items.map(it => ({ name: it.name, qty: it.quantity, price: it.unitPrice })) : [],
+              items: o.itemsSummary || (o.items ? o.items.map(it => `${it.name} × ${it.quantity || it.qty}`).join(", ") : "Ordered items"),
+              itemsList: o.items ? o.items.map(it => ({ name: it.name, qty: it.quantity || it.qty, price: it.price || it.unitPrice })) : [],
               total: `₹${Number(o.totalAmount).toLocaleString("en-IN")}`,
               totalAmount: Number(o.totalAmount),
-              status: formatStatus(o.status),
+              status: formatStatus(o.orderStatus || o.status),
               deliveryAddress: o.deliveryAddress,
               date: formatOrderDate(o.orderedAt),
               orderedAt: o.orderedAt,
-              etaMinutes: o.status === "DELIVERED" ? 0 : 25,
+              etaMinutes: (o.orderStatus || o.status) === "Delivered" ? 0 : (o.etaMinutes || 20),
               driver: matchedLocal?.driver || { name: "Ramesh Kumar", phone: "+91 98765 12345", rating: "4.9", vehicle: "Yamaha Aerox • KA 01 EQ 4920" }
             };
           });
@@ -796,7 +832,16 @@
       try {
         const payload = {
           deliveryAddress: deliveryAddress.trim(),
-          items: cart.map(i => ({ foodItemId: Number(i.id) || 1, quantity: i.qty }))
+          paymentMethod,
+          couponCode,
+          subtotal: totals.subtotal,
+          totalAmount: totals.total,
+          items: cart.map(i => ({
+            name: i.name,
+            price: i.price,
+            quantity: i.qty,
+            foodItemId: i._id || i.id
+          }))
         };
         const headers = {
           "Content-Type": "application/json",
@@ -814,23 +859,26 @@
 
         if (res.ok) {
           const data = await res.json();
+          const ord = data.order || data;
+          const orderIdStr = ord.orderId || (ord.id ? `FE-${ord.id}` : `FE-${String(ord._id).slice(-4)}`);
           createdOrder = {
-            id: `FE-${data.id}`,
-            numericId: data.id,
-            userId: user.id,
+            id: orderIdStr,
+            _id: ord._id,
+            numericId: ord.id || Number(orderIdStr.replace(/\D/g, "")) || 2050,
+            userId: user.id || ord.user,
             userName: user.name,
             userEmail: user.email,
             name: cart[0]?.restaurant || "FoodieExpress Kitchen",
-            items: cart.map(i => `${i.name} × ${i.qty}`).join(", "),
+            items: ord.itemsSummary || cart.map(i => `${i.name} × ${i.qty}`).join(", "),
             itemsList: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
-            total: `₹${totals.total.toLocaleString("en-IN")}`,
-            totalAmount: totals.total,
-            status: "Placed",
+            total: `₹${(ord.totalAmount || totals.total).toLocaleString("en-IN")}`,
+            totalAmount: ord.totalAmount || totals.total,
+            status: ord.orderStatus || "Placed",
             deliveryAddress: deliveryAddress.trim(),
             paymentMethod,
             date: "Just now",
-            orderedAt: new Date().toISOString(),
-            etaMinutes: 18,
+            orderedAt: ord.orderedAt || new Date().toISOString(),
+            etaMinutes: ord.etaMinutes || 18,
             driver: { name: "Ramesh Kumar", phone: "+91 98765 12345", rating: "4.9", vehicle: "Yamaha Aerox • KA 01 EQ 4920" }
           };
         }
@@ -1308,23 +1356,27 @@
         if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
         const res = await fetch(`${API_BASE}/admin/orders`, { headers });
         if (res.ok) {
-          const serverOrders = await res.json();
-          return serverOrders.map(o => ({
-            id: `FE-${o.id}`,
-            numericId: o.id,
-            userId: o.userId,
-            userName: o.userName || "Customer",
-            userEmail: o.userEmail || "",
+          const rawData = await res.json();
+          const serverOrders = rawData.orders || rawData;
+          const list = serverOrders.map(o => ({
+            id: o.orderId || (o._id ? `FE-${String(o._id).slice(-4)}` : `FE-${o.id}`),
+            _id: o._id,
+            numericId: o.id || (o.orderId ? Number(o.orderId.replace(/\D/g, "")) : 2050),
+            userId: o.user || o.userId,
+            userName: o.customerName || o.userName || "Customer",
+            userEmail: o.customerEmail || o.userEmail || "",
             name: o.items && o.items[0]?.name ? o.items[0].name.split(" ")[0] + " Kitchen" : "FoodieExpress Kitchen",
-            items: o.items ? o.items.map(it => `${it.name} × ${it.quantity}`).join(", ") : "Items",
-            itemsList: o.items ? o.items.map(it => ({ name: it.name, qty: it.quantity, price: it.unitPrice })) : [],
+            items: o.itemsSummary || (o.items ? o.items.map(it => `${it.name} × ${it.quantity || it.qty}`).join(", ") : "Items"),
+            itemsList: o.items ? o.items.map(it => ({ name: it.name, qty: it.quantity || it.qty, price: it.price || it.unitPrice })) : [],
             total: `₹${Number(o.totalAmount).toLocaleString("en-IN")}`,
             totalAmount: Number(o.totalAmount),
-            status: formatStatus(o.status),
+            status: formatStatus(o.orderStatus || o.status),
             deliveryAddress: o.deliveryAddress,
             date: formatOrderDate(o.orderedAt),
             orderedAt: o.orderedAt
           }));
+          localStorage.setItem("foodie_all_system_orders", JSON.stringify(list));
+          return list;
         }
       } catch (e) {
         console.warn("Backend admin orders fetch error, fallback to shared orders", e);
@@ -1340,16 +1392,16 @@
       throw new Error("Access Denied: Administrator role required.");
     }
     const numeric = Number(String(orderId).replace("FE-", ""));
-    const backendStatus = String(newStatus).toUpperCase().replace(/ /g, "_");
+    const backendStatus = formatStatus(newStatus);
 
-    if (isBackendOnline && numeric) {
+    if (isBackendOnline) {
       try {
         const headers = {
           "Content-Type": "application/json",
           "X-User-Id": String(user.id)
         };
         if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
-        await fetch(`${API_BASE}/admin/orders/${numeric}/status`, {
+        await fetch(`${API_BASE}/admin/orders/${orderId}/status`, {
           method: "PATCH",
           headers,
           body: JSON.stringify({ status: backendStatus })
@@ -1444,6 +1496,15 @@
     if (!user || user.role !== "ADMIN") {
       throw new Error("Access Denied: Administrator role required.");
     }
+    if (isBackendOnline) {
+      try {
+        const headers = { "X-User-Id": String(user.id) };
+        if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
+        await fetch(`${API_BASE}/admin/orders/${orderId}`, { method: "DELETE", headers });
+      } catch (e) {
+        console.warn("Backend admin delete order failed", e);
+      }
+    }
     if (window.foodieSupabase && window.foodieSupabase.isConfigured()) {
       try {
         await window.foodieSupabase.client.from("orders").delete().eq("id", orderId);
@@ -1466,6 +1527,20 @@
     if (!user || user.role !== "ADMIN") {
       throw new Error("Access Denied: Administrator role required.");
     }
+    if (isBackendOnline) {
+      try {
+        const headers = { "Content-Type": "application/json", "X-User-Id": String(user.id) };
+        if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
+        const newRole = updates.role || (updates.isAdmin ? "ADMIN" : "CUSTOMER");
+        await fetch(`${API_BASE}/admin/users/${userId}/role`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ role: newRole })
+        });
+      } catch (e) {
+        console.warn("Backend update user error", e);
+      }
+    }
     if (window.foodieSupabase && window.foodieSupabase.isConfigured()) {
       try {
         await window.foodieSupabase.client.from("profiles").update(updates).eq("id", userId);
@@ -1476,6 +1551,102 @@
     }
     window.dispatchEvent(new CustomEvent("foodie-admin-users-updated", { detail: { userId, updates } }));
     return { success: true };
+  }
+
+  /* ── Admin Food Catalog Operations (MongoDB Atlas) ───────────────── */
+  async function adminGetFoods() {
+    try {
+      const res = await fetch(`${API_BASE}/foods`);
+      if (res.ok) {
+        const data = await res.json();
+        return data.foods || [];
+      }
+    } catch (e) {
+      console.warn("Failed to fetch foods from backend", e);
+    }
+    return [];
+  }
+
+  async function adminAddFood(foodData) {
+    const user = getCurrentUser();
+    if (!user || user.role !== "ADMIN") throw new Error("Administrator privileges required.");
+    const headers = { "Content-Type": "application/json", "X-User-Id": String(user.id) };
+    if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
+    const res = await fetch(`${API_BASE}/admin/foods`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(foodData)
+    });
+    return await res.json();
+  }
+
+  async function adminUpdateFood(foodId, foodData) {
+    const user = getCurrentUser();
+    if (!user || user.role !== "ADMIN") throw new Error("Administrator privileges required.");
+    const headers = { "Content-Type": "application/json", "X-User-Id": String(user.id) };
+    if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
+    const res = await fetch(`${API_BASE}/admin/foods/${foodId}`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(foodData)
+    });
+    return await res.json();
+  }
+
+  async function adminDeleteFood(foodId) {
+    const user = getCurrentUser();
+    if (!user || user.role !== "ADMIN") throw new Error("Administrator privileges required.");
+    const headers = { "X-User-Id": String(user.id) };
+    if (user.token) headers["Authorization"] = `Bearer ${user.token}`;
+    const res = await fetch(`${API_BASE}/admin/foods/${foodId}`, {
+      method: "DELETE",
+      headers
+    });
+    return await res.json();
+  }
+
+  /* ── Socket.IO Dynamic Synchronizers ─────────────────────────────── */
+  function handleIncomingOrder(order) {
+    const raw = localStorage.getItem("foodie_all_system_orders");
+    const list = raw ? JSON.parse(raw) : [];
+    const formatted = {
+      id: order.orderId || (order._id ? `FE-${String(order._id).slice(-4)}` : `FE-${order.id}`),
+      _id: order._id,
+      userId: order.user || order.userId,
+      userName: order.customerName || "Customer",
+      userEmail: order.customerEmail || "",
+      name: order.items && order.items[0]?.name ? order.items[0].name.split(" ")[0] + " Kitchen" : "FoodieExpress Kitchen",
+      items: order.itemsSummary || (order.items ? order.items.map(it => `${it.name} × ${it.quantity || it.qty}`).join(", ") : "Items"),
+      itemsList: order.items ? order.items.map(it => ({ name: it.name, qty: it.quantity || it.qty, price: it.price || it.unitPrice })) : [],
+      total: `₹${Number(order.totalAmount).toLocaleString("en-IN")}`,
+      totalAmount: Number(order.totalAmount),
+      status: formatStatus(order.orderStatus || order.status),
+      deliveryAddress: order.deliveryAddress,
+      date: formatOrderDate(order.orderedAt),
+      orderedAt: order.orderedAt
+    };
+    if (!list.some(o => o.id === formatted.id)) {
+      list.unshift(formatted);
+      localStorage.setItem("foodie_all_system_orders", JSON.stringify(list));
+    }
+  }
+
+  function handleOrderUpdate(order) {
+    const raw = localStorage.getItem("foodie_all_system_orders");
+    if (raw) {
+      const list = JSON.parse(raw);
+      const ordId = order.orderId || (order._id ? `FE-${String(order._id).slice(-4)}` : `FE-${order.id}`);
+      const idx = list.findIndex(o => o.id === ordId || o._id === order._id);
+      if (idx !== -1) {
+        list[idx].status = formatStatus(order.orderStatus || order.status);
+        list[idx].etaMinutes = order.etaMinutes;
+        localStorage.setItem("foodie_all_system_orders", JSON.stringify(list));
+      }
+    }
+    const curUser = getCurrentUser();
+    if (curUser && (curUser.id === order.user || curUser.id === order.userId)) {
+      localStorage.setItem(`foodie_active_tracking_${curUser.id}`, JSON.stringify(order));
+    }
   }
 
   // Periodic heartbeat
@@ -1516,6 +1687,14 @@
     adminUpdateOrderStatus,
     adminDeleteOrder,
     adminUpdateUser,
-    adminGetStats
+    adminGetStats,
+    // Food Catalog operations
+    adminGetFoods,
+    adminAddFood,
+    adminUpdateFood,
+    adminDeleteFood,
+    // Real-time synchronization hooks
+    handleIncomingOrder,
+    handleOrderUpdate
   };
 })();

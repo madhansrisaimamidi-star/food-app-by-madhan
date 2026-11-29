@@ -394,6 +394,10 @@
           <span>👥 All Users Database</span>
           <span class="badge-count" id="badgeUsersCount">0</span>
         </button>
+        <button class="admin-tab-btn" data-tab="foods">
+          <span>🍽️ Food Items Management</span>
+          <span class="badge-count" id="badgeFoodsCount">0</span>
+        </button>
       </div>
 
       <!-- TAB 1: ALL ORDERS (Stored into Admin Database) -->
@@ -482,6 +486,39 @@
           </table>
         </div>
       </section>
+      <!-- TAB 3: FOOD ITEMS MANAGEMENT (MongoDB Atlas) -->
+      <section id="tabFoodsPanel" class="admin-panel-card" style="display:none">
+        <div class="panel-toolbar">
+          <div class="panel-title">
+            <h2>MongoDB Food Items Catalog</h2>
+            <p>Manage restaurant menu items in MongoDB Atlas. Add dishes, update prices & availability, or delete outdated items.</p>
+          </div>
+          <div class="panel-controls">
+            <button id="addFoodBtn" class="primary-button" style="height:36px;font-size:12.5px;padding:0 14px">
+              ➕ Add New Dish
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Dish Name</th>
+                <th>Category</th>
+                <th>Cuisine / Region</th>
+                <th>Diet</th>
+                <th>Price</th>
+                <th>Rating</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="foodsTableBody">
+              <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading food items from MongoDB Atlas…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -496,9 +533,13 @@
     </div>
   </div>
 
+  <!-- Socket.IO & Backend Configuration -->
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="js/config.js"></script>
   <!-- Supabase Centralized Cloud Database & Realtime SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
+  <script src="js/socket-client.js"></script>
   <script src="js/api.js"></script>
   <script src="js/admin.js"></script>
 </body>
