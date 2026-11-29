@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: foodie-express-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: Dockerfile
+    healthCheckPath: /api/restaurants
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
