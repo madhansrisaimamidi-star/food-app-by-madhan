@@ -1385,7 +1385,7 @@
         }
       }
 
-      // Also update in user's isolated orders if userId exists
+      // Also update in user's isolated orders and active live tracker if userId exists
       if (target.userId) {
         const userKey = `foodie_orders_${target.userId}`;
         const userRaw = localStorage.getItem(userKey);
@@ -1398,6 +1398,7 @@
             localStorage.setItem(userKey, JSON.stringify(uOrders));
           }
         }
+        localStorage.setItem(`foodie_active_tracking_${target.userId}`, JSON.stringify(target));
       }
 
       window.dispatchEvent(new CustomEvent("foodie-admin-orders-updated", { detail: list }));
