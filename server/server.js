@@ -14,11 +14,13 @@ const AdminDetail = require("./models/AdminDetail");
 const app = express();
 const server = http.createServer(app);
 
-// CORS configuration (allow requests from Netlify, Cloudflare Pages, local dev)
+// CORS configuration (allow requests from Netlify, Cloudflare Pages, Vercel, Render, and local dev)
 const allowedOrigins = [
   "http://localhost:3000",
+  "http://localhost:5000",
   "http://localhost:5500",
   "http://localhost:8080",
+  "http://127.0.0.1:5000",
   "http://127.0.0.1:5500",
   "https://food-app-by-madhan.pages.dev",
   process.env.FRONTEND_URL,
@@ -27,8 +29,12 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, postman) or matching origins
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.some((o) => origin.startsWith(o)) || true) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+        /^https:\/\/[a-z0-9-]+\.(pages\.dev|netlify\.app|onrender\.com|vercel\.app)$/.test(origin)
+      ) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));
@@ -81,6 +87,13 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
 app.use("/api/foods", require("./routes/foodRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
+
+// Serve frontend static files so the full project runs on Render as well
+const frontendPath = path.join(__dirname, "../frontend");
+app.use(express.static(frontendPath));
+app.get("/", (req, res) => {
+  res.sendFile(path.join(frontendPath, "index.html"));
+});
 
 // Error handling middleware
 app.use((err, req, res, next) => {
